@@ -4,19 +4,116 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Saved Content</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #f9f9f9;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 80%;
+            max-width: 800px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .collapsible {
+            cursor: pointer;
+            padding: 10px;
+            border: none;
+            background-color: #f1f1f1;
+            font-size: 16px;
+            text-align: left;
+            outline: none;
+            width: 100%;
+            margin-bottom: 5px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+
+        .collapsible:hover {
+            background-color: #ddd;
+        }
+
+        .collapsible.active {
+            background-color: #ccc;
+        }
+
+        .content {
+            display: none;
+            overflow: hidden;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            background-color: #f9f9f9;
+        }
+
+        .content ul {
+            list-style-type: none;
+            padding-left: 0;
+            margin: 0;
+        }
+
+        .content li {
+            margin: 5px 0;
+        }
+
+        a {
+            color: #007BFF;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
 </head>
 <body>
-    <h1>Saved Content</h1>
-    {% for subreddit, contents in grouped_contents.items() %}
-        <h2>{{ subreddit }} ({{ contents|length }} items)</h2>
-        <ul>
-            {% for content in contents %}
-                <li>
-                    <strong>{{ content.contentType }}:</strong> 
-                    <a href="{{ content.url }}" target="_blank">{{ content.title }}</a>
-                </li>
-            {% endfor %}
-        </ul>
-    {% endfor %}
+    <div class="container">
+        <h1>Saved Content</h1>
+        {% for subreddit, contents in grouped_contents.items() %}
+            <button class="collapsible"><a href="http://www.reddit.com/r/{{ subreddit }}">{{subreddit}}</a> ({{ contents|length }} saves)</button>
+            <div class="content">
+                <ul>
+                    {% for content in contents %}
+                        <li>
+                            <strong>{{ content.contentType }}:</strong> 
+                            <a href="{{ content.url }}" target="_blank">{{ content.title }}</a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endfor %}
+    </div>
+
+    <script>
+        const collapsibles = document.querySelectorAll('.collapsible');
+        collapsibles.forEach(button => {
+            button.addEventListener('click', function() {
+                this.classList.toggle('active');
+                const content = this.nextElementSibling;
+                if (content.style.display === 'block') {
+                    content.style.display = 'none';
+                } else {
+                    content.style.display = 'block';
+                }
+            });
+        });
+    </script>
 </body>
 </html>
