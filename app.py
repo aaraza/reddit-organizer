@@ -11,9 +11,13 @@ def home():
     total_saved_count = sum(len(v) for v in saved_posts.values())
     return render_template("index.html", saved_posts=saved_posts, total_saved_count=total_saved_count)
 
-if __name__ == "__main__":
+def initialize_app():
     load_dotenv(os.environ.get("ENV_FILE"))
+
+initialize_app()
+
+if __name__ == "__main__":
     app.run(
         ssl_context=(os.getenv("SSL_CERT_PATH"),  os.getenv("SSL_KEY_PATH")), 
-        debug=False
+        debug=True
     )
