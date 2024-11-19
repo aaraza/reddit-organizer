@@ -31,6 +31,13 @@
             font-size: 24px;
         }
 
+        .sort-options {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center; /* Align buttons to the center */
+            gap: 10px; /* Add spacing between buttons */
+        }
+
         .collapsible {
             cursor: pointer;
             padding: 10px;
@@ -86,19 +93,33 @@
 <body>
     <div class="container">
         <h1>Saved Content</h1>
-        {% for subreddit, contents in grouped_contents.items() %}
-            <button class="collapsible"><a href="http://www.reddit.com/r/{{ subreddit }}">{{subreddit}}</a> ({{ contents|length }} saves)</button>
-            <div class="content">
-                <ul>
-                    {% for content in contents %}
-                        <li>
-                            <strong>{{ content.contentType }}:</strong> 
-                            <a href="{{ content.url }}" target="_blank">{{ content.title }}</a>
-                        </li>
-                    {% endfor %}
-                </ul>
-            </div>
-        {% endfor %}
+
+        <!-- Sorting Options -->
+        <div class="sort-options">
+            <button id="sortByName">Sort by Subreddit Name</button>
+            <button id="sortByCount">Sort by Number of Saves</button>
+        </div>
+
+        <!-- Content List -->
+        <div id="contentList">
+            {% for subreddit, contents in grouped_contents.items() %}
+                <div class="card" data-subreddit="{{ subreddit }}" data-count="{{ contents|length }}">
+                    <button class="collapsible">
+                        <a href="http://www.reddit.com/r/{{ subreddit }}">{{ subreddit }}</a> ({{ contents|length }} saves)
+                    </button>
+                    <div class="content">
+                        <ul>
+                            {% for content in contents %}
+                                <li>
+                                    <strong>{{ content.contentType }}:</strong> 
+                                    <a href="{{ content.url }}" target="_blank">{{ content.title }}</a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
     </div>
 
     <script>
@@ -113,6 +134,28 @@
                     content.style.display = 'block';
                 }
             });
+        });
+
+        // Sorting Logic
+        const contentList = document.getElementById('contentList');
+        const cards = Array.from(document.querySelectorAll('.card'));
+
+        // Sort by Subreddit Name
+        document.getElementById('sortByName').addEventListener('click', () => {
+            const sortedCards = cards.sort((a, b) => 
+                a.dataset.subreddit.localeCompare(b.dataset.subreddit)
+            );
+            contentList.innerHTML = '';
+            sortedCards.forEach(card => contentList.appendChild(card));
+        });
+
+        // Sort by Number of Saves
+        document.getElementById('sortByCount').addEventListener('click', () => {
+            const sortedCards = cards.sort((a, b) => 
+                b.dataset.count - a.dataset.count
+            );
+            contentList.innerHTML = '';
+            sortedCards.forEach(card => contentList.appendChild(card));
         });
     </script>
 </body>
