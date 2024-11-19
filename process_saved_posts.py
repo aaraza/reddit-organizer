@@ -1,31 +1,19 @@
 import csv
-import json
 
 from dataclasses import asdict
 from reddit_organizer.models import SavedContent
 from reddit_organizer.api.response_processor import process_response
+from reddit_organizer.api.api_client import call_saved_endpoint
 
 def process():
-    data = load_data()
+    data = call_saved_endpoint()
     processed_data = process_response(data)
     write_output(processed_data)
 
-def load_data():
-    file_path = 'samples/saved.json'
-    with open(file_path, 'r') as file:
-        data = json.load(file)
-    return data
-
 def write_output(processed_data: list[SavedContent]):
     file_path = "saved.csv"
-    # Open the file and write the data
     with open(file_path, mode="w", newline="") as file:
-        # Create a CSV writer
         writer = csv.DictWriter(file, fieldnames=["contentType", "title", "url", "subreddit"])
-        
-        # Write the header row
         writer.writeheader()
-        
-        # Write each dataclass object as a row
         for data in processed_data:
             writer.writerow(asdict(data))
