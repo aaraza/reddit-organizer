@@ -1,5 +1,5 @@
 from flask import Flask, render_template
-from collections import defaultdict
+from collections import defaultdict, OrderedDict
 
 from reddit_organizer.api.response_processor import process_response
 from reddit_organizer.api.api_client import call_saved_endpoint
@@ -10,7 +10,11 @@ def group_by_subreddit(saved_contents):
     grouped = defaultdict(list)
     for content in saved_contents:
         grouped[content.subreddit].append(content)
-    return grouped
+
+    sorted_grouped = OrderedDict(
+        sorted(grouped.items(), key=lambda item: len(item[1]), reverse=True)
+    )
+    return sorted_grouped
 
 def process():
     data = call_saved_endpoint()
