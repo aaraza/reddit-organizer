@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saved Content</title>
+</head>
+<body>
+    <h1>Saved Content</h1>
+    {% for subreddit, contents in grouped_contents.items() %}
+        <h2>{{ subreddit }} ({{ contents|length }} items)</h2>
+        <ul>
+            {% for content in contents %}
+                <li>
+                    <strong>{{ content.contentType }}:</strong> 
+                    <a href="{{ content.url }}" target="_blank">{{ content.title }}</a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endfor %}
+</body>
+</html>
