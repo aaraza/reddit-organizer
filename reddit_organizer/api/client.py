@@ -6,7 +6,6 @@ import json
 import os
 import requests
 
-from dotenv import load_dotenv
 from .response_processor import process_response 
 
 def get_saved_posts():
@@ -31,11 +30,7 @@ def _call_saved_endpoint():
     return saved
 
 def _get_request_headers():
-    _load_secrets()
     return {
         "User-Agent": "User-Agent: RedditOrganizer/0.1 by aaraza",
         "Authorization" : "Bearer " + os.getenv("REDDIT_BEARER_TOKEN")
     }
-
-def _load_secrets():
-    load_dotenv("secrets.env")
