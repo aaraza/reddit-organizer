@@ -1,0 +1,60 @@
+"""
+This module contains classes used to represent a saved post or comment on reddit.
+"""
+
+from dataclasses import dataclass
+from enum import Enum
+
+class ContentType(Enum):
+    """
+    Users can save either a comment or a post.
+    This class encapsulates those options.
+    """
+    Comment = "t1"
+    Post = "t3"
+
+@dataclass
+class SavedContent:
+    """
+    Data class for representing a saved post or comment.
+    """
+    
+    """
+    Users can save either posts and comments.
+    This field distinguishes whether the current saved object
+    is a post or a comment.
+    """
+    contentType: str 
+
+    """
+    The subreddit in which the saved content was posted
+    """
+    subreddit: str 
+
+    """
+    The title of the post for the saved content
+    """
+    title: str
+
+    """
+    A url linking to the saved post or comment
+    """
+    url: str
+
+    @classmethod
+    def from_comment(cls, saved_data: dict):
+        return cls(
+            ContentType.Comment.name,
+            saved_data["subreddit"],
+            saved_data["link_title"],
+            "https://www.reddit.com" + saved_data["permalink"]
+        )
+    
+    @classmethod
+    def from_post(cls, saved_data: dict):
+        return cls(
+            ContentType.Post.name,
+            saved_data["subreddit"],
+            saved_data["title"],
+            "reddit.com" + saved_data["permalink"]
+        )
