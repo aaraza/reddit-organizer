@@ -1,6 +1,6 @@
 from flask import Flask, render_template
 
-from reddit_organizer.api.api_client import get_saved_posts 
+from reddit_organizer.api.client import get_saved_posts 
 
 app = Flask(__name__)
 
