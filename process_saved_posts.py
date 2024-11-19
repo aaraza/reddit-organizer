@@ -2,20 +2,13 @@ import csv
 import json
 
 from dataclasses import asdict
-from reddit_organizer.models import ContentType, SavedContent
+from reddit_organizer.models import SavedContent
+from reddit_organizer.api.response_processor import process_response
 
 def process():
     data = load_data()
     processed_data = process_response(data)
     write_output(processed_data)
-
-def process_response(response: dict) -> list[SavedContent]:
-    comments = [SavedContent.from_comment(comment["data"]) for comment in filter_response(response, ContentType.Comment)]
-    posts = [SavedContent.from_post(post["data"]) for post in filter_response(response, ContentType.Post)]
-    return comments + posts
-
-def filter_response(response: dict, contentType: ContentType):
-    return [content for content in response["data"]["children"] if content["kind"] == contentType.value]
 
 def load_data():
     file_path = 'samples/saved.json'
