@@ -7,8 +7,13 @@ import os
 import requests
 
 from dotenv import load_dotenv
+from .response_processor import process_response 
 
-def call_saved_endpoint():
+def get_saved_posts():
+    response = _call_saved_endpoint()
+    return process_response(response)
+
+def _call_saved_endpoint():
     saved = []
     headers = _get_request_headers()
     request_params = {"limit" : "100",}

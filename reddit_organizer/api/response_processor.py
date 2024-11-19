@@ -1,10 +1,19 @@
+from collections import defaultdict 
 from ..models import SavedContent
 from ..models import ContentType
 
 def process_response(response: list[dict]) -> list[SavedContent]:
-    comments = [SavedContent.from_comment(comment["data"]) for comment in filter_response(response, ContentType.Comment)]
-    posts = [SavedContent.from_post(post["data"]) for post in filter_response(response, ContentType.Post)]
-    return comments + posts
+    processed_response = []
+    for saved in response:
+        if saved["kind"] == ContentType.Comment.value:
+            processed_response.append(SavedContent.from_comment(saved["data"]))
+        elif saved["kind"] == ContentType.Post.value:
+            processed_response.append(SavedContent.from_post(saved["data"]))
+    return _group_by_subreddit(processed_response)
 
-def filter_response(response: list[dict], contentType: ContentType):
-    return [content for content in response if content["kind"] == contentType.value]
+
+def _group_by_subreddit(saved_contents):
+    grouped = defaultdict(list)
+    for content in saved_contents:
+        grouped[content.subreddit].append(content)
+    return grouped
