@@ -1,6 +1,7 @@
 from flask import Flask, render_template
-
 from reddit_organizer.api.client import get_saved_posts 
+from dotenv import load_dotenv
+import os 
 
 app = Flask(__name__)
 
@@ -11,4 +12,8 @@ def home():
     return render_template("index.html", saved_posts=saved_posts, total_saved_count=total_saved_count)
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    load_dotenv(os.environ.get("ENV_FILE"))
+    app.run(
+        ssl_context=(os.getenv("SSL_CERT_PATH"),  os.getenv("SSL_KEY_PATH")), 
+        debug=False
+    )
