@@ -107,3 +107,30 @@ a:hover {
     transform: translateY(-4px); /* Lift effect on hover */
     box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15); /* Darker shadow on hover */
 }
+
+.sort-button, .logout-button {
+    font-size: 14px;
+    color: white;
+    text-decoration: none;
+    padding: 8px 12px;
+    border-radius: 12px; /* Rounds the corners of the button */
+    border: none; /* Remove the border */
+    outline: none; /* Remove any default focus outline */
+    box-shadow: none; /* Ensure no shadow effect */
+    background-image: none; /* Remove any default gradient */
+    appearance: none; /* Remove default browser styling */
+    transition: background-color 0.3s ease-in-out;
+    font-weight: bold;
+}
+
+.sort-button {
+    background-color: #232d38;
+}
+
+.logout-button {
+    background-color: #ff4d4d;
+}
+
+button:hover {
+    background-color: #e63939;
+}

@@ -12,8 +12,9 @@
 
         <!-- Sorting Options -->
         <div class="sort-options">
-            <button id="sortByName">Sort by Subreddit Name</button>
-            <button id="sortByCount">Sort by Number of Saves</button>
+            <button id="sortByName" class="sort-button">Sort by Subreddit Name</button>
+            <button id="sortByCount" class="sort-button">Sort by Number of Saves</button>
+            <a href="{{ url_for('logout') }}" class="logout-button">Logout</a>
         </div>
 
         <!-- Content List -->
@@ -21,7 +22,7 @@
             {% for subreddit, contents in saved_posts.items() %}
                 <div class="card" data-subreddit="{{ subreddit }}" data-count="{{ contents|length }}">
                     <button class="collapsible">
-                        <a href="http://www.reddit.com/r/{{ subreddit }}">{{ subreddit }}</a> ({{ contents|length }} saves)
+                        <a href="http://www.reddit.com/r/{{ subreddit }}">/r/{{ subreddit }}</a> ({{ contents|length }} saves)
                     </button>
                     <div class="content">
                         <ul>
