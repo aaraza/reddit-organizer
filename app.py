@@ -19,6 +19,11 @@ app.secret_key = os.getenv("FLASK_SECRET_KEY")
 app.config["SESSION_COOKIE_SECURE"] = True
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 
+@app.before_request
+def check_access_token():
+    if 'access_token' in session and request.endpoint not in ['logout', 'saved', 'static']:
+        return redirect(url_for('saved'))
+
 @app.route("/")
 def index():
     return render_template("signin.html")
@@ -39,6 +44,11 @@ def saved():
     saved_posts = get_saved_posts()
     total_saved_count = sum(len(v) for v in saved_posts.values())
     return render_template("saved.html", saved_posts=saved_posts, total_saved_count=total_saved_count)
+
+@app.route('/logout')
+def logout():
+    session.clear()
+    return redirect(url_for('index'))
 
 if __name__ == "__main__":
     app.run(
