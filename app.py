@@ -1,6 +1,6 @@
 from flask import Flask, redirect, render_template, request, session, url_for
 from reddit_organizer.api.client import get_saved_posts, get_authorize_url, handle_authorization
-from reddit_organizer.cache import redis_client, SESSION_ID
+from reddit_organizer.cache import clear_session_cache, SESSION_ID
 from dotenv import load_dotenv
 import os 
 import logging
@@ -39,7 +39,7 @@ def index():
 
 @app.route("/authorize")
 def authorize():
-    session[SESSION_ID] = uuid.uuid4()
+    session[SESSION_ID] = str(uuid.uuid4())
     logger.info(f"Session ID created: {session[SESSION_ID]}")
     return redirect(get_authorize_url(request.host_url))
 
@@ -58,7 +58,7 @@ def saved():
 
 @app.route('/logout')
 def logout():
-    redis_client.delete(str(session[SESSION_ID]))
+    clear_session_cache()
     session.clear()
     return redirect(url_for('index'))
 

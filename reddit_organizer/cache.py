@@ -40,4 +40,10 @@ def get_saved_content():
     }
 
 def _saved_content_key():
-    return f"{str(session[SESSION_ID])}:SAVED_CONTENT"
+    return f"{session[SESSION_ID]}:SAVED_CONTENT"
+
+def clear_session_cache():
+    logger.info(f"Clearing redis cache for session {session[SESSION_ID]}")
+    keys_to_delete = redis_client.scan_iter(session[SESSION_ID] + "*")
+    for key in keys_to_delete:
+        redis_client.delete(key)
