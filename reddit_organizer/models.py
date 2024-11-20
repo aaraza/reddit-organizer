@@ -2,7 +2,7 @@
 This module contains classes used to represent a saved post or comment on reddit.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, asdict
 from enum import Enum
 
 class ContentType(Enum):
@@ -58,3 +58,14 @@ class SavedContent:
             saved_data["title"],
             "reddit.com" + saved_data["permalink"]
         )
+    
+    @classmethod
+    def from_dict(cls, data: dict):
+        """
+        Create an instance of SavedContent from a dictionary.
+        Assumes dictionary keys match field names.
+        """
+        return cls(**data)
+    
+    def to_dict(self):
+        return asdict(self)  # Converts the dataclass to a dictionary
