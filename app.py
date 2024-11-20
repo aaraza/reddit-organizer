@@ -1,5 +1,5 @@
-from flask import Flask, redirect, render_template, request, session
-from reddit_organizer.api.client import get_saved_posts, get_authorize_url 
+from flask import Flask, redirect, render_template, request, session, url_for
+from reddit_organizer.api.client import get_saved_posts, get_authorize_url, handle_authorization
 from dotenv import load_dotenv
 import os 
 import logging
@@ -31,14 +31,14 @@ def authorize():
 def callback():
     # Get the authorization code from Reddit
     code = request.args.get("code")
-    session["code"] = code
-    return "Authorized"
+    handle_authorization(code)
+    return redirect(url_for('saved'))
 
 @app.route("/saved")
 def saved():
     saved_posts = get_saved_posts()
     total_saved_count = sum(len(v) for v in saved_posts.values())
-    return render_template("index.html", saved_posts=saved_posts, total_saved_count=total_saved_count)
+    return render_template("saved.html", saved_posts=saved_posts, total_saved_count=total_saved_count)
 
 if __name__ == "__main__":
     app.run(
