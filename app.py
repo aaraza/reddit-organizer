@@ -3,6 +3,8 @@ from reddit_organizer.api.client import get_saved_posts, get_authorize_url, hand
 from dotenv import load_dotenv
 import os 
 import logging
+import uuid
+
 
 logging.basicConfig(
     level=logging.DEBUG,
@@ -20,9 +22,15 @@ app.config["SESSION_COOKIE_SECURE"] = True
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 
 @app.before_request
-def check_access_token():
+def route_authenticated_requests():
     if 'access_token' in session and request.endpoint not in ['logout', 'saved', 'static']:
         return redirect(url_for('saved'))
+    
+@app.before_request
+def route_unauthenticated_requests():
+    if request.endpoint in ['authorize_callback', 'saved'] and "SESSION_ID" not in session:
+        logger.info("Here?")
+        return redirect(url_for('index'))
 
 @app.route("/")
 def index():
@@ -30,10 +38,12 @@ def index():
 
 @app.route("/authorize")
 def authorize():
+    session["SESSION_ID"] = uuid.uuid4()
+    logger.info(f"Session ID created: {session["SESSION_ID"]}")
     return redirect(get_authorize_url(request.host_url))
 
 @app.route("/authorize_callback")
-def callback():
+def authorize_callback():
     # Get the authorization code from Reddit
     code = request.args.get("code")
     handle_authorization(code)

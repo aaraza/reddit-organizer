@@ -29,7 +29,7 @@
                             {% for content in contents %}
                                 <li>
                                     <strong>{{ content.contentType }}:</strong> 
-                                    <a href="https://www.{{ content.url }}" target="_blank">{{ content.title }}</a>
+                                    <a href="{{ content.url }}" target="_blank">{{ content.title }}</a>
                                 </li>
                             {% endfor %}
                         </ul>
