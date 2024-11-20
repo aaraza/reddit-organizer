@@ -7,6 +7,7 @@ import os
 import requests
 
 from .response_processor import process_response
+from ..cache import cache_saved_content, get_saved_content
 from flask import session
 
 import logging
@@ -51,11 +52,16 @@ def get_usename():
     user_info = requests.get("https://oauth.reddit.com/api/v1/me", headers=headers).json()
     session['user_name'] = user_info['name']
     return user_info['name']
-
     
 def get_saved_posts():
+    cached_data = get_saved_content()
+    if cached_data:
+        return cached_data
+
     response = _call_saved_endpoint()
-    return process_response(response)
+    response = process_response(response)
+    cache_saved_content(response)
+    return response
 
 def _call_saved_endpoint():
     saved = []
