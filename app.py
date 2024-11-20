@@ -1,20 +1,44 @@
-from flask import Flask, render_template
-from reddit_organizer.api.client import get_saved_posts 
+from flask import Flask, redirect, render_template, request, session
+from reddit_organizer.api.client import get_saved_posts, get_authorize_url 
 from dotenv import load_dotenv
 import os 
+import logging
+
+logging.basicConfig(
+    level=logging.DEBUG,
+    format="%(asctime)s [%(name)s] [%(levelname)s] %(message)s",
+    datefmt="[%Y-%m-%d %H:%M:%S %z]",
+)
+logger = logging.getLogger(__name__)
+
+env_file_loaded=load_dotenv(os.environ.get("ENV_FILE"))
+logger.debug(f"Environment variables loaded: {env_file_loaded}")
 
 app = Flask(__name__)
+app.secret_key = os.getenv("FLASK_SECRET_KEY")
+app.config["SESSION_COOKIE_SECURE"] = True
+app.config["SESSION_COOKIE_HTTPONLY"] = True
 
 @app.route("/")
-def home():
+def index():
+    return render_template("signin.html")
+
+@app.route("/authorize")
+def authorize():
+    return redirect(get_authorize_url(request.host_url))
+
+@app.route("/authorize_callback")
+def callback():
+    # Get the authorization code from Reddit
+    code = request.args.get("code")
+    session["code"] = code
+    return "Authorized"
+
+@app.route("/saved")
+def saved():
     saved_posts = get_saved_posts()
     total_saved_count = sum(len(v) for v in saved_posts.values())
     return render_template("index.html", saved_posts=saved_posts, total_saved_count=total_saved_count)
-
-def initialize_app():
-    load_dotenv(os.environ.get("ENV_FILE"))
-
-initialize_app()
 
 if __name__ == "__main__":
     app.run(
