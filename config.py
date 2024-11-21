@@ -10,8 +10,6 @@ class AppConfig:
     
     DEBUG = os.getenv("DEBUG", False) in ["true", "TRUE", "True"]
     LOGGING_LEVEL = logging.DEBUG if os.getenv("LOGGING_LEVEL") == "DEBUG" else logging.INFO
-    SSL_CERT_PATH = os.getenv("SSL_CERT_PATH")
-    SSL_KEY_PATH = os.getenv("SSL_KEY_PATH")
     FLASK_SECRET_KEY = os.getenv("FLASK_SECRET_KEY")
     REDIS_HOST = os.getenv("REDIS_HOST")
-    REDIS_PORT = os.getenv("REDIS_PORT")
+    REDIS_PORT = int(os.getenv("REDIS_PORT"))
