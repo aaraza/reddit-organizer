@@ -1,10 +1,11 @@
-from flask import Flask, redirect, render_template, request, session, url_for
-from reddit_organizer.api.client import get_saved_posts, get_authorize_url, handle_authorization
-from reddit_organizer.cache import clear_session_cache, SESSION_ID
+from flask import Flask, redirect, render_template, session, url_for
+from reddit.api import get_saved_posts
+from cache.utils import clear_session_cache, SESSION_ID
 from dotenv import load_dotenv
+from authentication.routes import authentication_bp
+from reddit.routes import reddit_bp
 import os 
 import logging
-import uuid
 
 logging.basicConfig(
     level=logging.DEBUG,
@@ -20,46 +21,12 @@ app = Flask(__name__)
 app.secret_key = os.getenv("FLASK_SECRET_KEY")
 app.config["SESSION_COOKIE_SECURE"] = True
 app.config["SESSION_COOKIE_HTTPONLY"] = True
-
-@app.before_request
-def route_authenticated_requests():
-    if 'access_token' in session and request.endpoint not in ['logout', 'saved', 'static']:
-        return redirect(url_for('saved'))
-    
-@app.before_request
-def route_unauthenticated_requests():
-    if request.endpoint in ['authorize_callback', 'saved'] and SESSION_ID not in session:
-        logger.info("Here?")
-        return redirect(url_for('index'))
+app.register_blueprint(authentication_bp)
+app.register_blueprint(reddit_bp)
 
 @app.route("/")
 def index():
     return render_template("signin.html")
-
-@app.route("/authorize")
-def authorize():
-    session[SESSION_ID] = str(uuid.uuid4())
-    logger.info(f"Session ID created: {session[SESSION_ID]}")
-    return redirect(get_authorize_url(request.host_url))
-
-@app.route("/authorize_callback")
-def authorize_callback():
-    # Get the authorization code from Reddit
-    code = request.args.get("code")
-    handle_authorization(code)
-    return redirect(url_for('saved'))
-
-@app.route("/saved")
-def saved():
-    saved_posts = get_saved_posts()
-    total_saved_count = sum(len(v) for v in saved_posts.values())
-    return render_template("saved.html", saved_posts=saved_posts, total_saved_count=total_saved_count)
-
-@app.route('/logout')
-def logout():
-    clear_session_cache()
-    session.clear()
-    return redirect(url_for('index'))
 
 if __name__ == "__main__":
     app.run(

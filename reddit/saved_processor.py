@@ -1,6 +1,5 @@
 from collections import defaultdict 
-from ..models import SavedContent
-from ..models import ContentType
+from reddit.models import SavedContent, ContentType
 
 def process_response(response: list[dict]) -> list[SavedContent]:
     processed_response = []
@@ -10,7 +9,6 @@ def process_response(response: list[dict]) -> list[SavedContent]:
         elif saved["kind"] == ContentType.Post.value:
             processed_response.append(SavedContent.from_post(saved["data"]))
     return _group_by_subreddit(processed_response)
-
 
 def _group_by_subreddit(saved_contents):
     grouped = defaultdict(list)
