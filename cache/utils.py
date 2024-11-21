@@ -1,5 +1,5 @@
 from collections import defaultdict
-from .models import SavedContent
+from reddit.models import SavedContent
 import redis
 import logging
 import os

@@ -1,0 +1,29 @@
+from flask import Blueprint, session, redirect, url_for, request 
+import logging
+from authentication.oauth import build_auth_url, get_access_token 
+from cache.utils import SESSION_ID, clear_session_cache
+import uuid
+
+logger = logging.getLogger(__name__)
+
+# Create a blueprint
+authentication_bp = Blueprint('authentication', __name__)
+
+@authentication_bp.route("/authorize")
+def authorize():
+    session[SESSION_ID] = str(uuid.uuid4())
+    logger.info(f"Session ID created: {session[SESSION_ID]}")
+    return redirect(build_auth_url(request.host_url))
+
+@authentication_bp.route("/authorize_callback")
+def authorize_callback():
+    # Get the authorization code from Reddit
+    code = request.args.get("code")
+    get_access_token(code)
+    return redirect(url_for('reddit.saved'))
+
+@authentication_bp.route('/logout')
+def logout():
+    clear_session_cache()
+    session.clear()
+    return redirect(url_for('index'))
