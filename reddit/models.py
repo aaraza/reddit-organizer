@@ -42,6 +42,8 @@ class SavedContent:
     A url linking to the saved post or comment
     """
 
+    _REDDIT_BASE_URL = "https://www.reddit.com" 
+
     @classmethod
     def from_comment(cls, saved_data: dict):
         """
@@ -53,7 +55,7 @@ class SavedContent:
             ContentType.Comment.name,
             saved_data["subreddit"],
             saved_data["link_title"],
-            "https://www.reddit.com" + saved_data["permalink"]
+            cls._REDDIT_BASE_URL + saved_data["permalink"]
         )
     
     @classmethod
@@ -62,7 +64,7 @@ class SavedContent:
             ContentType.Post.name,
             saved_data["subreddit"],
             saved_data["title"],
-            "reddit.com" + saved_data["permalink"]
+            cls._REDDIT_BASE_URL + saved_data["permalink"]
         )
     
     @classmethod
