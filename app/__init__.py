@@ -4,6 +4,7 @@ from flask import Flask
 from config import AppConfig
 from authentication.routes import authentication_bp
 from reddit.routes import reddit_bp
+from cache.utils import RedisCache 
 
 def create_app():
     app = Flask(__name__)
@@ -21,4 +22,6 @@ def create_app():
         datefmt="[%Y-%m-%d %H:%M:%S %z]",
     )
 
+    RedisCache.initialize()
+    
     return app

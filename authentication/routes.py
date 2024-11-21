@@ -1,4 +1,4 @@
-from flask import Blueprint, session, redirect, url_for, request, render_template 
+from flask import Blueprint, session, redirect, url_for, request, render_template, abort
 import logging
 from authentication.oauth import build_auth_url, get_access_token 
 from cache.utils import SESSION_ID, clear_session_cache
@@ -23,6 +23,8 @@ def authorize():
 def authorize_callback():
     # Get the authorization code from Reddit
     code = request.args.get("code")
+    if code is None:
+        abort(403)
     get_access_token(code)
     return redirect(url_for('reddit.saved'))
 
