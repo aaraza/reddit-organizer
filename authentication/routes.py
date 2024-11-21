@@ -1,4 +1,4 @@
-from flask import Blueprint, session, redirect, url_for, request 
+from flask import Blueprint, session, redirect, url_for, request, render_template 
 import logging
 from authentication.oauth import build_auth_url, get_access_token 
 from cache.utils import SESSION_ID, clear_session_cache
@@ -8,6 +8,10 @@ logger = logging.getLogger(__name__)
 
 # Create a blueprint
 authentication_bp = Blueprint('authentication', __name__)
+
+@authentication_bp.route("/")
+def index():
+    return render_template("signin.html")
 
 @authentication_bp.route("/authorize")
 def authorize():
@@ -26,4 +30,4 @@ def authorize_callback():
 def logout():
     clear_session_cache()
     session.clear()
-    return redirect(url_for('index'))
+    return redirect(url_for('authentication.index'))
