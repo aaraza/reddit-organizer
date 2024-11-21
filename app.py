@@ -6,7 +6,6 @@ import os
 import logging
 import uuid
 
-
 logging.basicConfig(
     level=logging.DEBUG,
     format="%(asctime)s [%(name)s] [%(levelname)s] %(message)s",
