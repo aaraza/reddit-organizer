@@ -19,30 +19,36 @@ class SavedContent:
     Data class for representing a saved post or comment.
     """
     
+
+    contentType: str 
     """
     Users can save either posts and comments.
     This field distinguishes whether the current saved object
     is a post or a comment.
     """
-    contentType: str 
 
+    subreddit: str 
     """
     The subreddit in which the saved content was posted
     """
-    subreddit: str 
-
+  
+    title: str
     """
     The title of the post for the saved content
     """
-    title: str
-
+ 
+    url: str
     """
     A url linking to the saved post or comment
     """
-    url: str
 
     @classmethod
     def from_comment(cls, saved_data: dict):
+        """
+        :param saved_data Map representing singular saved
+        post or comment
+
+        """
         return cls(
             ContentType.Comment.name,
             saved_data["subreddit"],
