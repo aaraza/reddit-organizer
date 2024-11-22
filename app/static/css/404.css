@@ -1,0 +1,120 @@
+@import url('https://fonts.googleapis.com/css?family=Nunito+Sans');
+
+:root {
+  --blue: #0e0620;
+  --white: #fff;
+  --purple: #2c6bcf;
+}
+
+html, body {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Nunito Sans", sans-serif;
+  color: var(--blue);
+  font-size: 1em;
+  margin: 0;
+}
+
+ul {
+  list-style: none;
+  padding-inline-start: 35px;
+}
+
+h1 {
+  font-size: 7.5em;
+  margin: 15px 0;
+  font-weight: bold;
+}
+
+h2 {
+  font-weight: bold;
+}
+
+svg {
+  width: 100%;
+  max-width: 400px;
+  visibility: hidden; /* Ensures animation starts after loading */
+}
+
+.container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between; /* Space between astronaut and text */
+  flex-wrap: nowrap; /* Prevents stacking */
+  width: 100%;
+}
+
+.row {
+  display: flex;
+  flex: 1;
+  align-items: center; /* Aligns items vertically */
+  justify-content: space-between; /* Adjusts spacing */
+  flex-wrap: wrap; /* Allows stacking on smaller screens */
+}
+
+.col-md-6 {
+  flex: 1;
+  text-align: center; /* Centers content */
+}
+
+button, .btn {
+  font-family: "Nunito Sans", sans-serif;
+  font-size: 1em;
+  font-weight: bold;
+  letter-spacing: 2px;
+  padding: 8px 50px;
+  border-radius: 30px;
+  cursor: pointer;
+  transition: 0.2s ease;
+  position: relative;
+  overflow: hidden; /* Ensures pseudo-elements stay within the button */
+  z-index: 1;
+}
+
+.btn.purple {
+  border: 4px solid var(--purple);
+  color: var(--blue);
+}
+
+.btn.purple::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 100%;
+  background: var(--purple);
+  z-index: -1;
+  border-radius: 30px; /* Matches button shape */
+  transition: width 0.2s ease;
+}
+
+.btn.purple:hover {
+  color: var(--white);
+}
+
+.btn.purple:hover::before {
+  width: 100%; /* Fills the button */
+}
+
+/* Responsive Adjustments */
+@media screen and (max-width: 768px) {
+  .container {
+    flex-direction: column; /* Stacks astronaut and text */
+    justify-content: center;
+  }
+  .row {
+    flex-direction: column;
+  }
+  .col-md-6 {
+    width: 100%;
+  }
+  svg {
+    max-width: 300px; /* Smaller SVG size on smaller screens */
+  }
+  h1 {
+    font-size: 5em; /* Adjust header size for small screens */
+  }
+}
