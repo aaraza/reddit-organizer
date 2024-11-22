@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Access Denied</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/403.css') }}">
+</head>
+<body>
+    <div id="container_anim">
+        <div id="lock" class="key-container">
+            <img src="{{ url_for('static', filename='svg/lock.svg') }}" alt="Lock Icon">
+        </div>
+        <div id="key">
+            <img src="{{ url_for('static', filename='svg/key.svg') }}" alt="Key Icon">
+        </div>
+    </div>
+
+    <p id="text" role="alert">Access Denied</p>
+    <footer id="credit">
+        <a href="{{ url_for('authentication.index') }}" class="button" role="button">Return Home</a>
+    </footer>
+</body>
+</html>

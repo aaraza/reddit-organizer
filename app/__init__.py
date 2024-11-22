@@ -4,7 +4,8 @@ from flask import Flask
 from config import AppConfig
 from authentication.routes import authentication_bp
 from reddit.routes import reddit_bp
-from cache.utils import RedisCache 
+from app.errors import error_bp
+from cache.utils import RedisCache
 
 def create_app():
     app = Flask(__name__)
@@ -13,6 +14,7 @@ def create_app():
     app.config["SESSION_COOKIE_SECURE"] = True
     app.config["SESSION_COOKIE_HTTPONLY"] = True
     
+    app.register_blueprint(error_bp)
     app.register_blueprint(authentication_bp)
     app.register_blueprint(reddit_bp)
 
