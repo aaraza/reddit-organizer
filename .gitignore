@@ -1,5 +1,3 @@
-access_token.sh
-*.csv
 *.env
 gunicorn.sh
 samples
