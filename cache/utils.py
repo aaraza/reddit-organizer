@@ -27,35 +27,20 @@ class RedisCache:
         return cls._client
 
 def cache_saved_content(response: defaultdict[str, list[SavedContent]]):
-    logger.info(f"Inserting into cache for session {session[SESSION_ID]}")
-    RedisCache.get_client().set(
-        _saved_content_key(),
-        json.dumps(
+    session["SAVED_CONTENT"] = json.dumps(
             {
                 key: [content.to_dict() for content in value]
                 for key, value in response.items()
             }
         )
-    )
 
 def get_saved_content():
-    data = RedisCache.get_client().get(_saved_content_key())
-    if data is None: # cache miss
-        logger.info("No data in cache")
-        return False
-    json_string = data.decode("utf-8")
-    data = json.loads(json_string)
+    data = session.get("SAVED_CONTENT", None)
+    if data is None:
+        return None
+    data = json.loads(data)
     logger.info("Returning data from cache")
     return {
         key: [SavedContent.from_dict(content) for content in value]
         for key, value in data.items()
     }
-
-def clear_session_cache():
-    logger.info(f"Clearing redis cache for session {session[SESSION_ID]}")
-    keys_to_delete = RedisCache.get_client().scan_iter(session[SESSION_ID] + "*")
-    for key in keys_to_delete:
-        RedisCache.get_client().delete(key)
-
-def _saved_content_key():
-    return f"{session[SESSION_ID]}:SAVED_CONTENT"

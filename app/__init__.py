@@ -1,5 +1,6 @@
 import logging
 from flask import Flask
+from flask_session import Session
 
 from config import AppConfig
 from authentication.routes import authentication_bp
@@ -7,12 +8,21 @@ from reddit.routes import reddit_bp
 from app.errors import error_bp
 from cache.utils import RedisCache
 
+
 def create_app():
     app = Flask(__name__)
     app.config["DEBUG"] = AppConfig.DEBUG
     app.config["SECRET_KEY"] = AppConfig.FLASK_SECRET_KEY
     app.config["SESSION_COOKIE_SECURE"] = True
     app.config["SESSION_COOKIE_HTTPONLY"] = True
+
+    RedisCache.initialize()
+    app.config['SESSION_TYPE'] = 'redis'
+    app.config['SESSION_REDIS'] = RedisCache.get_client()
+    app.config['SESSION_USE_SIGNER'] = True  # Sign session cookies
+    app.config['SESSION_KEY_PREFIX'] = 'flask-session:'  # Prefix for session keys in Redis
+    app.config['SESSION_PERMANENT'] = False  # Sessions are not permanent by default
+    Session(app)
     
     app.register_blueprint(error_bp)
     app.register_blueprint(authentication_bp)
@@ -24,6 +34,4 @@ def create_app():
         datefmt="[%Y-%m-%d %H:%M:%S %z]",
     )
 
-    RedisCache.initialize()
-    
     return app
