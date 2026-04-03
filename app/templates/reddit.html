@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if active_view == "comments" %}Comments{% else %}Saved Content{% endif %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/reddit.css') }}">
+</head>
+<body>
+    <div class="sidebar">
+        <h2>Ananke</h2>
+        <nav>
+            <a href="{{ url_for('reddit.saved') }}" class="sidebar-link {% if active_view == 'saved' %}active{% endif %}">
+                Saved Posts
+            </a>
+            <a href="{{ url_for('reddit.comments') }}" class="sidebar-link {% if active_view == 'comments' %}active{% endif %}">
+                Comments
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <a href="{{ url_for('authentication.logout') }}" class="logout-button">Logout</a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="container">
+            <h1>{% if active_view == "comments" %}Comments{% else %}Saved Content{% endif %} ({{ total_saved_count }} {% if active_view == "comments" %}comments{% else %}saves{% endif %})</h1>
+
+            <!-- Sorting Options -->
+            <div class="sort-options">
+                <button id="sortByName" class="sort-button">Sort by Subreddit Name</button>
+                <button id="sortByCount" class="sort-button">Sort by Number of {% if active_view == "comments" %}Comments{% else %}Saves{% endif %}</button>
+            </div>
+
+            <!-- Content List -->
+            <div id="contentList">
+                {% for subreddit, contents in saved_posts.items() %}
+                    <div class="card" data-subreddit="{{ subreddit }}" data-count="{{ contents|length }}">
+                        <button class="collapsible">
+                            <a href="http://www.reddit.com/r/{{ subreddit }}">/r/{{ subreddit }}</a> ({{ contents|length }} {% if active_view == "comments" %}comments{% else %}saves{% endif %})
+                        </button>
+                        <div class="content">
+                            <ul>
+                                {% for content in contents %}
+                                    <li>
+                                        <strong>{{ content.contentType }}:</strong>
+                                        <a href="{{ content.url }}" target="_blank">{{ content.title }}</a>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/reddit.js') }}"></script>
+</body>
+</html>
