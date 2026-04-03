@@ -15,11 +15,33 @@
             margin: 0;
         }
         .container {
-            text-align: center;
+            display: flex;
+            flex-direction: column; /* Single column layout */
+            align-items: flex-start; /* Align content to the left */
             background: #fff;
             padding: 2rem;
             border-radius: 8px;
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            width: min(90%, 300px); /* Responsive width */
+        }
+        .text {
+            margin-bottom: 1rem; /* Space between heading and row */
+            display: flex;
+            flex-direction: column; /* Stack heading and text vertically */
+            gap: 0.5rem; /* Space between heading and paragraph */
+        }
+        .text h1,
+        .text p {
+            max-width: 60%; /* Limit width of heading and paragraph */
+        }
+        .row {
+            display: flex;
+            align-items: center; /* Vertically align the text and button */
+            gap: 1rem; /* Space between the p and button */
+        }
+        .row p {
+            flex: 1; /* Allow the paragraph to adjust in size */
+            max-width: 60%; /* Limit the paragraph width */
         }
         .button {
             display: inline-block;
@@ -32,6 +54,7 @@
             border-radius: 5px;
             border: none;
             cursor: pointer;
+            flex-shrink: 0; /* Prevent the button from shrinking */
         }
         .button:hover {
             background-color: #e03e00;
@@ -40,9 +63,13 @@
 </head>
 <body>
     <div class="container">
-        <h1>Sign in with Reddit</h1>
-        <p>Click the button below to sign in with your Reddit account.</p>
-        <a href="{{ url_for('authentication.authorize') }}" class="button">Sign in with Reddit</a>
+        <div class="text">
+            <h1>Ananke</h1>
+            <div class="row">
+                <p>Organize your life. With the proliferation of digital content it can be difficult to keep track of your interactions. Anake allows you to aggregate content from various sources in a single place.</p>
+                <a href="{{ url_for('authentication.authorize') }}" class="button">Sign In</a>
+            </div>
+        </div>
     </div>
 </body>
 </html>
