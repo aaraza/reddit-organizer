@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% if active_view == "comments" %}Comments{% else %}Saved Content{% endif %}</title>
+    <title>{{ view_title }}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/reddit.css') }}">
 </head>
 <body>
@@ -16,6 +16,15 @@
             <a href="{{ url_for('reddit.comments') }}" class="sidebar-link {% if active_view == 'comments' %}active{% endif %}">
                 Comments
             </a>
+            <a href="{{ url_for('reddit.submitted') }}" class="sidebar-link {% if active_view == 'submitted' %}active{% endif %}">
+                Submitted Posts
+            </a>
+            <a href="{{ url_for('reddit.upvoted') }}" class="sidebar-link {% if active_view == 'upvoted' %}active{% endif %}">
+                Upvoted
+            </a>
+            <a href="{{ url_for('reddit.downvoted') }}" class="sidebar-link {% if active_view == 'downvoted' %}active{% endif %}">
+                Downvoted
+            </a>
         </nav>
         <div class="sidebar-footer">
             <a href="{{ url_for('authentication.logout') }}" class="logout-button">Logout</a>
@@ -24,12 +33,12 @@
 
     <div class="main-content">
         <div class="container">
-            <h1>{% if active_view == "comments" %}Comments{% else %}Saved Content{% endif %} ({{ total_saved_count }} {% if active_view == "comments" %}comments{% else %}saves{% endif %})</h1>
+            <h1>{{ view_title }} ({{ total_count }} {{ item_label }})</h1>
 
             <!-- Sorting Options -->
             <div class="sort-options">
                 <button id="sortByName" class="sort-button">Sort by Subreddit Name</button>
-                <button id="sortByCount" class="sort-button">Sort by Number of {% if active_view == "comments" %}Comments{% else %}Saves{% endif %}</button>
+                <button id="sortByCount" class="sort-button">Sort by Number of {{ item_label | capitalize }}</button>
             </div>
 
             <!-- Content List -->
@@ -37,7 +46,7 @@
                 {% for subreddit, contents in saved_posts.items() %}
                     <div class="card" data-subreddit="{{ subreddit }}" data-count="{{ contents|length }}">
                         <button class="collapsible">
-                            <a href="http://www.reddit.com/r/{{ subreddit }}">/r/{{ subreddit }}</a> ({{ contents|length }} {% if active_view == "comments" %}comments{% else %}saves{% endif %})
+                            <a href="http://www.reddit.com/r/{{ subreddit }}">/r/{{ subreddit }}</a> ({{ contents|length }} {{ item_label }})
                         </button>
                         <div class="content">
                             <ul>
