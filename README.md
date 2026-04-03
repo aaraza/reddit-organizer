@@ -1,6 +1,6 @@
 # Reddit Organizer
 
-There is currently no way to organize saved content or comments on [reddit](https://www.reddit.com). This project aims to solve that problem by grouping a user's saved posts and submitted comments by subreddit.
+There is currently no way to organize saved content on [reddit](https://www.reddit.com). This project aims to solve that problem by grouping a user's saved posts, comments, submitted posts, upvoted content, and downvoted content by subreddit.
 
 ## Architecture
 
@@ -25,11 +25,14 @@ config.py               # Environment-based configuration
 ### How It Works
 
 1. **Authentication** — Users sign in via Reddit OAuth2. Access tokens are stored server-side in Redis sessions, never exposed to the client.
-2. **Fetching Data** — The app paginates through two Reddit API endpoints:
+2. **Fetching Data** — The app paginates through five Reddit API endpoints:
    - `/user/{username}/saved` — retrieves all saved posts and comments
    - `/user/{username}/comments` — retrieves all submitted comments
-3. **Caching** — Fetched content is cached in the user's Redis session to avoid redundant API calls. Saved posts and comments are cached independently.
-4. **Display** — A sidebar lets users switch between saved posts and comments. Items are grouped by subreddit and rendered as collapsible cards. Users can sort by subreddit name or count.
+   - `/user/{username}/submitted` — retrieves all submitted posts
+   - `/user/{username}/upvoted` — retrieves all upvoted content
+   - `/user/{username}/downvoted` — retrieves all downvoted content
+3. **Caching** — Fetched content is cached in the user's Redis session to avoid redundant API calls. Each content type is cached independently.
+4. **Display** — A sidebar lets users switch between saved posts, comments, submitted posts, upvoted, and downvoted content. Items are grouped by subreddit and rendered as collapsible cards. Users can sort by subreddit name or count.
 
 ### Data Model
 
