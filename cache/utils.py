@@ -39,7 +39,26 @@ def get_saved_content():
     if data is None:
         return None
     data = json.loads(data)
-    logger.info("Returning data from cache")
+    logger.info("Returning saved content from cache")
+    return {
+        key: [SavedContent.from_dict(content) for content in value]
+        for key, value in data.items()
+    }
+
+def cache_user_comments(response: defaultdict[str, list[SavedContent]]):
+    session["USER_COMMENTS"] = json.dumps(
+            {
+                key: [content.to_dict() for content in value]
+                for key, value in response.items()
+            }
+        )
+
+def get_user_comments_cache():
+    data = session.get("USER_COMMENTS", None)
+    if data is None:
+        return None
+    data = json.loads(data)
+    logger.info("Returning user comments from cache")
     return {
         key: [SavedContent.from_dict(content) for content in value]
         for key, value in data.items()

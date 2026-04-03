@@ -1,6 +1,6 @@
-# Reddit Saves Organizer
+# Reddit Organizer
 
-There is currently no way to organize saved content on [reddit](https://www.reddit.com). This project aims to solve that problem.
+There is currently no way to organize saved content or comments on [reddit](https://www.reddit.com). This project aims to solve that problem by grouping a user's saved posts and submitted comments by subreddit.
 
 ## Architecture
 
@@ -9,7 +9,7 @@ There is currently no way to organize saved content on [reddit](https://www.redd
 - **Backend**: Flask 3.1+ with Gunicorn (WSGI server, SSL-enabled)
 - **Session Storage**: Redis via Flask-Session (server-side sessions)
 - **Frontend**: Jinja2 templates, vanilla JavaScript, custom CSS
-- **Auth**: Reddit OAuth2 (scopes: `identity`, `history`)
+- **Auth**: Reddit OAuth2 (scopes: `identity`, `history`, `read`)
 - **Linting**: Ruff
 
 ### Project Structure
@@ -25,9 +25,11 @@ config.py               # Environment-based configuration
 ### How It Works
 
 1. **Authentication** — Users sign in via Reddit OAuth2. Access tokens are stored server-side in Redis sessions, never exposed to the client.
-2. **Fetching Saved Content** — The app paginates through the Reddit API (`/user/{username}/saved`) to retrieve all saved posts and comments.
-3. **Caching** — Fetched content is cached in the user's Redis session to avoid redundant API calls.
-4. **Display** — Saved items are grouped by subreddit and rendered as collapsible cards. Users can sort by subreddit name or save count.
+2. **Fetching Data** — The app paginates through two Reddit API endpoints:
+   - `/user/{username}/saved` — retrieves all saved posts and comments
+   - `/user/{username}/comments` — retrieves all submitted comments
+3. **Caching** — Fetched content is cached in the user's Redis session to avoid redundant API calls. Saved posts and comments are cached independently.
+4. **Display** — A sidebar lets users switch between saved posts and comments. Items are grouped by subreddit and rendered as collapsible cards. Users can sort by subreddit name or count.
 
 ### Data Model
 

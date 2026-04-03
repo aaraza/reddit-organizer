@@ -3,14 +3,83 @@ body {
     margin: 0;
     padding: 0;
     display: flex;
-    justify-content: center;
-    align-items: center;
-    background-color: #232d38; 
+    background-color: #232d38;
     min-height: 100vh;
 }
 
+/* Sidebar */
+.sidebar {
+    width: 220px;
+    min-height: 100vh;
+    background-color: #1a232d;
+    padding: 20px 0;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+}
+
+.sidebar h2 {
+    color: #fff;
+    text-align: center;
+    margin: 0 0 30px 0;
+    padding: 0 20px;
+    font-size: 22px;
+}
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.sidebar-link {
+    color: #a0aec0;
+    text-decoration: none;
+    padding: 12px 20px;
+    font-size: 15px;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.sidebar-link:hover {
+    background-color: #2d3a47;
+    color: #fff;
+    text-decoration: none;
+}
+
+.sidebar-link.active {
+    background-color: #2d3a47;
+    color: #fff;
+    border-left: 3px solid #ff4500;
+    padding-left: 17px;
+    font-weight: bold;
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    padding: 20px;
+}
+
+.sidebar-footer .logout-button {
+    display: block;
+    text-align: center;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Main content area */
+.main-content {
+    margin-left: 220px;
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+}
+
 .container {
-    width: 80%;
+    width: 100%;
     max-width: 800px;
     background: white;
     padding: 20px;
@@ -27,8 +96,8 @@ h1 {
 .sort-options {
     margin-bottom: 20px;
     display: flex;
-    justify-content: center; /* Align buttons to the center */
-    gap: 10px; /* Add spacing between buttons */
+    justify-content: center;
+    gap: 10px;
 }
 
 .collapsible {
@@ -58,7 +127,7 @@ h1 {
     display: none;
     overflow: hidden;
     padding: 10px;
-    background: #f9f9f9; /* Light gray for contrast */
+    background: #f9f9f9;
     border-radius: 5px;
     margin-top: 5px;
 }
@@ -99,13 +168,13 @@ a:hover {
     background: #fdf6ec;
     border-radius: 8px;
     margin-bottom: 15px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Subtle shadow */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
     transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
 }
 
 .card:hover {
-    transform: translateY(-4px); /* Lift effect on hover */
-    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15); /* Darker shadow on hover */
+    transform: translateY(-4px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
 }
 
 .sort-button, .logout-button {
@@ -113,24 +182,29 @@ a:hover {
     color: white;
     text-decoration: none;
     padding: 8px 12px;
-    border-radius: 12px; /* Rounds the corners of the button */
-    border: none; /* Remove the border */
-    outline: none; /* Remove any default focus outline */
-    box-shadow: none; /* Ensure no shadow effect */
-    background-image: none; /* Remove any default gradient */
-    appearance: none; /* Remove default browser styling */
+    border-radius: 12px;
+    border: none;
+    outline: none;
+    box-shadow: none;
+    background-image: none;
+    appearance: none;
     transition: background-color 0.3s ease-in-out;
     font-weight: bold;
+    cursor: pointer;
 }
 
 .sort-button {
     background-color: #232d38;
 }
 
+.sort-button:hover {
+    background-color: #3a4a5c;
+}
+
 .logout-button {
     background-color: #ff4d4d;
 }
 
-button:hover {
+.logout-button:hover {
     background-color: #e63939;
 }
