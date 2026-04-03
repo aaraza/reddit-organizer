@@ -30,9 +30,11 @@
             flex-direction: column; /* Stack heading and text vertically */
             gap: 0.5rem; /* Space between heading and paragraph */
         }
-        .text h1,
+        .text h1 {
+            white-space: nowrap;
+        }
         .text p {
-            max-width: 60%; /* Limit width of heading and paragraph */
+            max-width: 60%; /* Limit width of paragraph */
         }
         .row {
             display: flex;
