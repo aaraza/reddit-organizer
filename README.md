@@ -40,15 +40,21 @@ There is no persistent database. All data is transient and session-scoped. Saved
 
 ## Running with Docker Compose
 
-1. **Start the stack**:
+1. **Set up environment variables** — copy the template and fill in your credentials:
+   ```bash
+   cp env.template local.env   # edit local.env with your values
+   ln -s local.env .env        # Compose reads .env for variable substitution
+   ```
+
+2. **Start the stack**:
    ```bash
    docker compose up -d
    ```
    This brings up Nginx (SSL termination on port 443), the Flask app (Gunicorn), and Redis — all on an internal Docker network.
 
-2. **Access the app** at https://127.0.0.1/
+3. **Access the app** at https://127.0.0.1/
 
-3. **Useful commands**:
+4. **Useful commands**:
    ```bash
    docker compose logs -f     # View logs
    docker compose down         # Stop all services
@@ -58,7 +64,6 @@ There is no persistent database. All data is transient and session-scoped. Saved
 ### Prerequisites
 
 - Docker and Docker Compose installed
-- `local.env` in the project root with your Reddit OAuth credentials (see `env.template`)
 - SSL certificates in `certs/` directory (`cert.pem` and `key.pem`). To generate self-signed certs:
    ```bash
    mkdir -p certs
