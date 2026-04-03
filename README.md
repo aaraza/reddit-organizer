@@ -38,25 +38,29 @@ config.py               # Environment-based configuration
 
 There is no persistent database. All data is transient and session-scoped. Saved content is represented by a `SavedContent` dataclass with fields: `contentType`, `subreddit`, `title`, and `url`.
 
-## Running Locally
+## Running with Docker Compose
 
-1. **Activate the virtual environment**
+1. **Start the stack**:
    ```bash
-   source reddit_venv/bin/activate
+   docker compose up -d
+   ```
+   This brings up Nginx (SSL termination on port 443), the Flask app (Gunicorn), and Redis — all on an internal Docker network.
+
+2. **Access the app** at https://127.0.0.1/
+
+3. **Useful commands**:
+   ```bash
+   docker compose logs -f     # View logs
+   docker compose down         # Stop all services
+   docker compose up --build   # Rebuild after code changes
    ```
 
-2. **Start Docker**
+### Prerequisites
 
-3. **Start Redis**
+- Docker and Docker Compose installed
+- `local.env` in the project root with your Reddit OAuth credentials (see `env.template`)
+- SSL certificates in `certs/` directory (`cert.pem` and `key.pem`). To generate self-signed certs:
    ```bash
-   bash redis_docker.sh
+   mkdir -p certs
+   openssl req -x509 -newkey rsa:2048 -keyout certs/key.pem -out certs/cert.pem -days 365 -nodes -subj "/CN=localhost"
    ```
-   This runs a Redis container on port 6379.
-
-4. **Start the Flask app**
-   ```bash
-   bash gunicorn.sh
-   ```
-   This launches the app with Gunicorn on port 5000 with SSL.
-
-5. **Access the app** at https://127.0.0.1:5000/
