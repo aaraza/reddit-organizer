@@ -29,7 +29,8 @@ def get_access_token(authoriziation_code: str):
             "code": authoriziation_code,
             "redirect_uri": REDIRECT_URL
         },
-        headers={"User-Agent": USER_AGENT}
+        headers={"User-Agent": USER_AGENT},
+        timeout=60
     )
     access_token = access_token_response.json()["access_token"]
     session['access_token'] = access_token
