@@ -18,7 +18,8 @@ class RedisCache:
         redis_host = AppConfig.REDIS_HOST
         redis_port = int(AppConfig.REDIS_PORT)
         logger.info(f"Connecting to redis: host={redis_host}; port={redis_port}")
-        cls._client = redis.Redis(host=redis_host, port=redis_port, db=0)
+        redis_password = AppConfig.REDIS_PASSWORD
+        cls._client = redis.Redis(host=redis_host, port=redis_port, password=redis_password, db=0)
 
     @classmethod
     def get_client(cls) -> redis.Redis:

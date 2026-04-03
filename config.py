@@ -13,6 +13,7 @@ class AppConfig:
     DEBUG = os.getenv("DEBUG", False) in ["true", "TRUE", "True"]
     LOGGING_LEVEL = logging.DEBUG if os.getenv("LOGGING_LEVEL") == "DEBUG" else logging.INFO
     FLASK_SECRET_KEY = os.getenv("FLASK_SECRET_KEY")
-    REDIS_HOST = os.getenv("REDIS_HOST")
-    REDIS_PORT = int(os.getenv("REDIS_PORT"))
-    WEB_SERVER_URL = os.getenv("WEB_SERVER_URL")
+    REDIS_HOST = os.getenv("REDIS_HOST", "localhost")
+    REDIS_PORT = int(os.getenv("REDIS_PORT", "6379"))
+    REDIS_PASSWORD = os.getenv("REDIS_PASSWORD")
+    WEB_SERVER_URL = os.getenv("WEB_SERVER_URL", "https://127.0.0.1")
