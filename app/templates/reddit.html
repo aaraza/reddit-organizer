@@ -10,20 +10,20 @@
     <div class="sidebar">
         <h2>Reddit Organizer</h2>
         <nav>
-            <a href="{{ url_for('reddit.saved') }}" class="sidebar-link {% if active_view == 'saved' %}active{% endif %}">
-                Saved Posts
-            </a>
             <a href="{{ url_for('reddit.comments') }}" class="sidebar-link {% if active_view == 'comments' %}active{% endif %}">
                 Comments
+            </a>
+            <a href="{{ url_for('reddit.downvoted') }}" class="sidebar-link {% if active_view == 'downvoted' %}active{% endif %}">
+                Downvoted
+            </a>
+            <a href="{{ url_for('reddit.saved') }}" class="sidebar-link {% if active_view == 'saved' %}active{% endif %}">
+                Saved Posts
             </a>
             <a href="{{ url_for('reddit.submitted') }}" class="sidebar-link {% if active_view == 'submitted' %}active{% endif %}">
                 Submitted Posts
             </a>
             <a href="{{ url_for('reddit.upvoted') }}" class="sidebar-link {% if active_view == 'upvoted' %}active{% endif %}">
                 Upvoted
-            </a>
-            <a href="{{ url_for('reddit.downvoted') }}" class="sidebar-link {% if active_view == 'downvoted' %}active{% endif %}">
-                Downvoted
             </a>
         </nav>
         <div class="sidebar-footer">
