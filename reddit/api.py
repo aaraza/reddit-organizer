@@ -14,13 +14,14 @@ import logging
 logger = logging.getLogger(__name__)
 
 USER_AGENT = "User-Agent: RedditOrganizer/0.1 by aaraza"
+REQUEST_TIMEOUT = 60
 
 def get_usename():
     headers = {
         "Authorization": f"bearer {session['access_token']}",
         "User-Agent": USER_AGENT
     }
-    user_info = requests.get("https://oauth.reddit.com/api/v1/me", headers=headers).json()
+    user_info = requests.get("https://oauth.reddit.com/api/v1/me", headers=headers, timeout=REQUEST_TIMEOUT).json()
     session['user_name'] = user_info['name']
     return user_info['name']
     
@@ -55,7 +56,8 @@ def _call_comments_endpoint():
         response = requests.get(
             f"https://oauth.reddit.com/user/{session['user_name']}/comments",
             headers=headers,
-            params=request_params
+            params=request_params,
+            timeout=REQUEST_TIMEOUT
         )
         parsed_response = json.loads(response.content.decode())
         comments += parsed_response["data"]["children"]
@@ -75,9 +77,10 @@ def _call_saved_endpoint():
     request_params = {"limit" : "100",}
     while True:
         response = requests.get(
-            f"https://oauth.reddit.com/user/{session['user_name']}/saved", 
-            headers=headers, 
-            params=request_params
+            f"https://oauth.reddit.com/user/{session['user_name']}/saved",
+            headers=headers,
+            params=request_params,
+            timeout=REQUEST_TIMEOUT
         )
         parsed_response  = json.loads(response.content.decode())
         saved += parsed_response["data"]["children"]
