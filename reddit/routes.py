@@ -1,11 +1,77 @@
-from flask import Blueprint, render_template, session
+from flask import Blueprint, render_template, session, jsonify, url_for
 from reddit.api import get_saved_posts, get_user_comments, get_submitted_posts, get_upvoted_posts, get_downvoted_posts
+from cache.utils import (get_saved_content, get_user_comments_cache,
+                         get_submitted_posts_cache, get_upvoted_posts_cache,
+                         get_downvoted_posts_cache)
 import logging
 
 logger = logging.getLogger(__name__)
 
 # Create a blueprint
 reddit_bp = Blueprint('reddit', __name__)
+
+# View configuration: maps view name to its properties
+_VIEW_CONFIG = {
+    "saved": {
+        "cache_fn": get_saved_content,
+        "fetch_fn": get_saved_posts,
+        "view_title": "Saved Content",
+        "item_label": "saves",
+    },
+    "comments": {
+        "cache_fn": get_user_comments_cache,
+        "fetch_fn": get_user_comments,
+        "view_title": "Comments",
+        "item_label": "comments",
+    },
+    "submitted": {
+        "cache_fn": get_submitted_posts_cache,
+        "fetch_fn": get_submitted_posts,
+        "view_title": "Submitted Posts",
+        "item_label": "posts",
+    },
+    "upvoted": {
+        "cache_fn": get_upvoted_posts_cache,
+        "fetch_fn": get_upvoted_posts,
+        "view_title": "Upvoted",
+        "item_label": "upvotes",
+    },
+    "downvoted": {
+        "cache_fn": get_downvoted_posts_cache,
+        "fetch_fn": get_downvoted_posts,
+        "view_title": "Downvoted",
+        "item_label": "downvotes",
+    },
+}
+
+def _render_view(view_name):
+    """Render a content view. If data is cached, render with data immediately.
+    Otherwise render with a loading state and let JS fetch from the API."""
+    config = _VIEW_CONFIG[view_name]
+    cached_data = config["cache_fn"]()
+
+    if cached_data:
+        total_count = sum(len(v) for v in cached_data.values())
+        return render_template("reddit.html", saved_posts=cached_data, total_count=total_count,
+                               active_view=view_name, view_title=config["view_title"],
+                               item_label=config["item_label"], loading=False)
+
+    return render_template("reddit.html", saved_posts={}, total_count=0,
+                           active_view=view_name, view_title=config["view_title"],
+                           item_label=config["item_label"], loading=True,
+                           api_url=url_for(f'reddit.api_{view_name}'))
+
+def _api_fetch(view_name):
+    """API endpoint that fetches data from Reddit and returns JSON."""
+    config = _VIEW_CONFIG[view_name]
+    data = config["fetch_fn"]()
+    serialized = {
+        subreddit: [content.to_dict() for content in contents]
+        for subreddit, contents in data.items()
+    }
+    total_count = sum(len(v) for v in data.values())
+    return jsonify({"posts": serialized, "total_count": total_count})
+
 
 @reddit_bp.route("/home")
 def home():
@@ -14,35 +80,41 @@ def home():
 
 @reddit_bp.route("/saved")
 def saved():
-    saved_posts = get_saved_posts()
-    total_count = sum(len(v) for v in saved_posts.values())
-    return render_template("reddit.html", saved_posts=saved_posts, total_count=total_count,
-                           active_view="saved", view_title="Saved Content", item_label="saves")
+    return _render_view("saved")
 
 @reddit_bp.route("/comments")
 def comments():
-    user_comments = get_user_comments()
-    total_count = sum(len(v) for v in user_comments.values())
-    return render_template("reddit.html", saved_posts=user_comments, total_count=total_count,
-                           active_view="comments", view_title="Comments", item_label="comments")
+    return _render_view("comments")
 
 @reddit_bp.route("/submitted")
 def submitted():
-    submitted_posts = get_submitted_posts()
-    total_count = sum(len(v) for v in submitted_posts.values())
-    return render_template("reddit.html", saved_posts=submitted_posts, total_count=total_count,
-                           active_view="submitted", view_title="Submitted Posts", item_label="posts")
+    return _render_view("submitted")
 
 @reddit_bp.route("/upvoted")
 def upvoted():
-    upvoted_posts = get_upvoted_posts()
-    total_count = sum(len(v) for v in upvoted_posts.values())
-    return render_template("reddit.html", saved_posts=upvoted_posts, total_count=total_count,
-                           active_view="upvoted", view_title="Upvoted", item_label="upvotes")
+    return _render_view("upvoted")
 
 @reddit_bp.route("/downvoted")
 def downvoted():
-    downvoted_posts = get_downvoted_posts()
-    total_count = sum(len(v) for v in downvoted_posts.values())
-    return render_template("reddit.html", saved_posts=downvoted_posts, total_count=total_count,
-                           active_view="downvoted", view_title="Downvoted", item_label="downvotes")
+    return _render_view("downvoted")
+
+# JSON API endpoints for async loading
+@reddit_bp.route("/api/saved")
+def api_saved():
+    return _api_fetch("saved")
+
+@reddit_bp.route("/api/comments")
+def api_comments():
+    return _api_fetch("comments")
+
+@reddit_bp.route("/api/submitted")
+def api_submitted():
+    return _api_fetch("submitted")
+
+@reddit_bp.route("/api/upvoted")
+def api_upvoted():
+    return _api_fetch("upvoted")
+
+@reddit_bp.route("/api/downvoted")
+def api_downvoted():
+    return _api_fetch("downvoted")

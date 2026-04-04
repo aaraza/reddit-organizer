@@ -36,10 +36,28 @@
 
     <div class="main-content">
         <div class="container">
-            <h1>{{ view_title }} ({{ total_count }} {{ item_label }})</h1>
+            <h1 id="pageTitle">{{ view_title }} ({{ total_count }} {{ item_label }})</h1>
+
+            {% if loading %}
+            <!-- Loading State -->
+            <div id="loadingState">
+                <div class="loading-header">
+                    <div class="spinner"></div>
+                    <p class="loading-text">Fetching your {{ item_label }} from Reddit...</p>
+                </div>
+                <div class="skeleton-list">
+                    <div class="skeleton-card"><div class="skeleton-line skeleton-line-wide"></div></div>
+                    <div class="skeleton-card"><div class="skeleton-line skeleton-line-medium"></div></div>
+                    <div class="skeleton-card"><div class="skeleton-line skeleton-line-wide"></div></div>
+                    <div class="skeleton-card"><div class="skeleton-line skeleton-line-narrow"></div></div>
+                    <div class="skeleton-card"><div class="skeleton-line skeleton-line-medium"></div></div>
+                </div>
+            </div>
+            {% endif %}
 
             <!-- Sorting Options -->
-            <div class="sort-options">
+            <div id="sortOptions" class="sort-options" {% if loading %}style="display: none;"{% endif %}>
+                <button id="sortByRecent" class="sort-button">Sort by Recent Activity</button>
                 <button id="sortByName" class="sort-button">Sort by Subreddit Name</button>
                 <button id="sortByCount" class="sort-button">Sort by Number of {{ item_label | capitalize }}</button>
             </div>
@@ -47,7 +65,7 @@
             <!-- Content List -->
             <div id="contentList">
                 {% for subreddit, contents in saved_posts.items() %}
-                    <div class="card" data-subreddit="{{ subreddit }}" data-count="{{ contents|length }}">
+                    <div class="card" data-subreddit="{{ subreddit }}" data-count="{{ contents|length }}" data-order="{{ loop.index0 }}">
                         <button class="collapsible">
                             <a href="http://www.reddit.com/r/{{ subreddit }}">/r/{{ subreddit }}</a> ({{ contents|length }} {{ item_label }})
                         </button>
@@ -68,5 +86,74 @@
     </div>
 
     <script src="{{ url_for('static', filename='js/reddit.js') }}"></script>
+    {% if loading %}
+    <script>
+        (function() {
+            const apiUrl = "{{ api_url }}";
+            const itemLabel = "{{ item_label }}";
+            const viewTitle = "{{ view_title }}";
+
+            fetch(apiUrl)
+                .then(response => {
+                    if (!response.ok) throw new Error("Failed to fetch data");
+                    return response.json();
+                })
+                .then(data => {
+                    // Remove loading state
+                    document.getElementById('loadingState').remove();
+
+                    // Update title with count
+                    document.getElementById('pageTitle').textContent =
+                        viewTitle + ' (' + data.total_count + ' ' + itemLabel + ')';
+
+                    // Show sort buttons
+                    document.getElementById('sortOptions').style.display = '';
+
+                    // Build content cards
+                    const contentList = document.getElementById('contentList');
+                    const subreddits = Object.keys(data.posts);
+
+                    subreddits.forEach((subreddit, index) => {
+                        const contents = data.posts[subreddit];
+                        const card = document.createElement('div');
+                        card.className = 'card';
+                        card.dataset.subreddit = subreddit;
+                        card.dataset.count = contents.length;
+                        card.dataset.order = index;
+
+                        const btn = document.createElement('button');
+                        btn.className = 'collapsible';
+                        btn.innerHTML = '<a href="http://www.reddit.com/r/' + subreddit + '">/r/' + subreddit + '</a> (' + contents.length + ' ' + itemLabel + ')';
+                        btn.addEventListener('click', function() {
+                            this.classList.toggle('active');
+                            const contentDiv = this.nextElementSibling;
+                            contentDiv.style.display = contentDiv.style.display === 'block' ? 'none' : 'block';
+                        });
+
+                        const contentDiv = document.createElement('div');
+                        contentDiv.className = 'content';
+                        const ul = document.createElement('ul');
+                        contents.forEach(item => {
+                            const li = document.createElement('li');
+                            li.innerHTML = '<strong>' + item.contentType + ':</strong> <a href="' + item.url + '" target="_blank">' + item.title.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</a>';
+                            ul.appendChild(li);
+                        });
+                        contentDiv.appendChild(ul);
+
+                        card.appendChild(btn);
+                        card.appendChild(contentDiv);
+                        contentList.appendChild(card);
+                    });
+
+                    // Re-initialize sorting with new cards
+                    initSorting();
+                })
+                .catch(error => {
+                    document.getElementById('loadingState').innerHTML =
+                        '<div class="loading-error"><p>Something went wrong while fetching your data.</p><a href="" class="sort-button">Try Again</a></div>';
+                });
+        })();
+    </script>
+    {% endif %}
 </body>
 </html>
