@@ -67,7 +67,10 @@
                 {% for subreddit, contents in saved_posts.items() %}
                     <div class="card" data-subreddit="{{ subreddit }}" data-count="{{ contents|length }}" data-order="{{ loop.index0 }}">
                         <button class="collapsible">
-                            <a href="http://www.reddit.com/r/{{ subreddit }}">/r/{{ subreddit }}</a> ({{ contents|length }} {{ item_label }})
+                            <span class="subreddit-info">
+                                <a href="http://www.reddit.com/r/{{ subreddit }}" class="subreddit-link" onclick="event.stopPropagation()">/r/{{ subreddit }}</a>
+                                <span class="count-badge">{{ contents|length }} {{ item_label }}</span>
+                            </span>
                         </button>
                         <div class="content">
                             <ul>
@@ -123,7 +126,10 @@
 
                         const btn = document.createElement('button');
                         btn.className = 'collapsible';
-                        btn.innerHTML = '<a href="http://www.reddit.com/r/' + subreddit + '">/r/' + subreddit + '</a> (' + contents.length + ' ' + itemLabel + ')';
+                        btn.innerHTML = '<span class="subreddit-info">'
+                            + '<a href="http://www.reddit.com/r/' + subreddit + '" class="subreddit-link" onclick="event.stopPropagation()">/r/' + subreddit + '</a>'
+                            + '<span class="count-badge">' + contents.length + ' ' + itemLabel + '</span>'
+                            + '</span>';
                         btn.addEventListener('click', function() {
                             this.classList.toggle('active');
                             const contentDiv = this.nextElementSibling;
