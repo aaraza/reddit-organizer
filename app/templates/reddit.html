@@ -10,6 +10,9 @@
     <div class="sidebar">
         <h2>Reddit Organizer</h2>
         <nav>
+            <a href="{{ url_for('reddit.home') }}" class="sidebar-link">
+                Home
+            </a>
             <a href="{{ url_for('reddit.comments') }}" class="sidebar-link {% if active_view == 'comments' %}active{% endif %}">
                 Comments
             </a>

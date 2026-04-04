@@ -22,7 +22,7 @@ def authorize_callback():
     if code is None:
         abort(403)
     get_access_token(code)
-    return redirect(url_for('reddit.saved'))
+    return redirect(url_for('reddit.home'))
 
 @authentication_bp.route('/logout')
 def logout():
