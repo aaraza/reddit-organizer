@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template
+from flask import Blueprint, render_template, session
 from reddit.api import get_saved_posts, get_user_comments, get_submitted_posts, get_upvoted_posts, get_downvoted_posts
 import logging
 
@@ -6,6 +6,11 @@ logger = logging.getLogger(__name__)
 
 # Create a blueprint
 reddit_bp = Blueprint('reddit', __name__)
+
+@reddit_bp.route("/home")
+def home():
+    username = session.get('user_name', 'Redditor')
+    return render_template("home.html", username=username)
 
 @reddit_bp.route("/saved")
 def saved():

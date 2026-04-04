@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reddit Organizer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/reddit.css') }}">
+</head>
+<body>
+    <div class="sidebar">
+        <h2>Reddit Organizer</h2>
+        <nav>
+            <a href="{{ url_for('reddit.home') }}" class="sidebar-link active">
+                Home
+            </a>
+            <a href="{{ url_for('reddit.comments') }}" class="sidebar-link">
+                Comments
+            </a>
+            <a href="{{ url_for('reddit.downvoted') }}" class="sidebar-link">
+                Downvoted
+            </a>
+            <a href="{{ url_for('reddit.saved') }}" class="sidebar-link">
+                Saved Posts
+            </a>
+            <a href="{{ url_for('reddit.submitted') }}" class="sidebar-link">
+                Submitted Posts
+            </a>
+            <a href="{{ url_for('reddit.upvoted') }}" class="sidebar-link">
+                Upvoted
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <a href="{{ url_for('authentication.logout') }}" class="logout-button">Logout</a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="home-container">
+            <h1 class="home-greeting">Welcome, {{ username }}</h1>
+            <p class="home-subtitle">Browse and organize your Reddit activity</p>
+
+            <div class="home-grid">
+                <a href="{{ url_for('reddit.saved') }}" class="home-card">
+                    <div class="home-card-icon">&#x1F516;</div>
+                    <h2>Saved Posts</h2>
+                    <p>View all your saved posts and comments, organized by subreddit.</p>
+                </a>
+
+                <a href="{{ url_for('reddit.comments') }}" class="home-card">
+                    <div class="home-card-icon">&#x1F4AC;</div>
+                    <h2>Comments</h2>
+                    <p>Browse through your comment history, grouped by subreddit.</p>
+                </a>
+
+                <a href="{{ url_for('reddit.submitted') }}" class="home-card">
+                    <div class="home-card-icon">&#x1F4DD;</div>
+                    <h2>Submitted Posts</h2>
+                    <p>See all the posts you've submitted across Reddit.</p>
+                </a>
+
+                <a href="{{ url_for('reddit.upvoted') }}" class="home-card">
+                    <div class="home-card-icon">&#x2B06;</div>
+                    <h2>Upvoted</h2>
+                    <p>Revisit the posts and comments you've upvoted.</p>
+                </a>
+
+                <a href="{{ url_for('reddit.downvoted') }}" class="home-card">
+                    <div class="home-card-icon">&#x2B07;</div>
+                    <h2>Downvoted</h2>
+                    <p>Review the posts and comments you've downvoted.</p>
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

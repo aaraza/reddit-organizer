@@ -208,3 +208,63 @@ a:hover {
 .logout-button:hover {
     background-color: #e63939;
 }
+
+/* Home / Landing Page */
+.home-container {
+    width: 100%;
+    max-width: 900px;
+    padding: 40px 20px;
+}
+
+.home-greeting {
+    color: #fff;
+    font-size: 32px;
+    margin-bottom: 8px;
+    text-align: left;
+}
+
+.home-subtitle {
+    color: #a0aec0;
+    font-size: 16px;
+    margin: 0 0 40px 0;
+}
+
+.home-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+}
+
+.home-card {
+    background: #1a232d;
+    border-radius: 12px;
+    padding: 28px 24px;
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s, background-color 0.2s;
+    border: 1px solid #2d3a47;
+}
+
+.home-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    background-color: #2d3a47;
+    text-decoration: none;
+}
+
+.home-card-icon {
+    font-size: 32px;
+    margin-bottom: 12px;
+}
+
+.home-card h2 {
+    color: #fff;
+    font-size: 18px;
+    margin: 0 0 8px 0;
+}
+
+.home-card p {
+    color: #a0aec0;
+    font-size: 14px;
+    margin: 0;
+    line-height: 1.5;
+}
