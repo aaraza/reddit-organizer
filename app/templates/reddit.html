@@ -57,7 +57,6 @@
 
             <!-- Sorting Options -->
             <div id="sortOptions" class="sort-options" {% if loading %}style="display: none;"{% endif %}>
-                <button id="sortByRecent" class="sort-button">Sort by Recent Activity</button>
                 <button id="sortByName" class="sort-button">Sort by Subreddit Name</button>
                 <button id="sortByCount" class="sort-button">Sort by Number of {{ item_label | capitalize }}</button>
             </div>
@@ -65,7 +64,7 @@
             <!-- Content List -->
             <div id="contentList">
                 {% for subreddit, contents in saved_posts.items() %}
-                    <div class="card" data-subreddit="{{ subreddit }}" data-count="{{ contents|length }}" data-order="{{ loop.index0 }}">
+                    <div class="card" data-subreddit="{{ subreddit }}" data-count="{{ contents|length }}">
                         <button class="collapsible">
                             <span class="subreddit-info">
                                 <a href="http://www.reddit.com/r/{{ subreddit }}" class="subreddit-link" onclick="event.stopPropagation()">/r/{{ subreddit }}</a>
@@ -116,13 +115,12 @@
                     const contentList = document.getElementById('contentList');
                     const subreddits = Object.keys(data.posts);
 
-                    subreddits.forEach((subreddit, index) => {
+                    subreddits.forEach(subreddit => {
                         const contents = data.posts[subreddit];
                         const card = document.createElement('div');
                         card.className = 'card';
                         card.dataset.subreddit = subreddit;
                         card.dataset.count = contents.length;
-                        card.dataset.order = index;
 
                         const btn = document.createElement('button');
                         btn.className = 'collapsible';

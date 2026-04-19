@@ -10,17 +10,10 @@ function initCollapsibles() {
 
 function initSorting() {
     const contentList = document.getElementById('contentList');
-    const sortByRecent = document.getElementById('sortByRecent');
     const sortByName = document.getElementById('sortByName');
     const sortByCount = document.getElementById('sortByCount');
 
-    if (!sortByName || !sortByCount || !sortByRecent) return;
-
-    sortByRecent.onclick = () => {
-        const cards = Array.from(contentList.querySelectorAll('.card'));
-        cards.sort((a, b) => a.dataset.order - b.dataset.order);
-        cards.forEach(card => contentList.appendChild(card));
-    };
+    if (!sortByName || !sortByCount) return;
 
     sortByName.onclick = () => {
         const cards = Array.from(contentList.querySelectorAll('.card'));
