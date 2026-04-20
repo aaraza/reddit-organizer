@@ -1,6 +1,7 @@
 from flask import session
 import requests
 import logging
+import secrets
 from reddit.api import get_usename
 from config import AppConfig
 
@@ -14,8 +15,10 @@ REDIRECT_URL = f"{AppConfig.WEB_SERVER_URL}/{CALLBACK_ENDPOINT}"
 
 def build_auth_url(web_server_url: str):
     authorize_url = "https://www.reddit.com/api/v1/authorize"
+    state = secrets.token_urlsafe(32)
+    session['oauth_state'] = state
     return (
-        f"{authorize_url}?client_id={AppConfig.CLIENT_ID}&response_type=code&state=your_state"
+        f"{authorize_url}?client_id={AppConfig.CLIENT_ID}&response_type=code&state={state}"
         f"&redirect_uri={REDIRECT_URL}&duration=temporary&scope=identity history"
     )
 
