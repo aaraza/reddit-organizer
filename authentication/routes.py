@@ -1,6 +1,7 @@
 from flask import Blueprint, session, redirect, url_for, request, render_template, abort
 import logging
-from authentication.oauth import build_auth_url, get_access_token 
+import secrets
+from authentication.oauth import build_auth_url, get_access_token
 
 logger = logging.getLogger(__name__)
 
@@ -20,6 +21,10 @@ def authorize_callback():
     # Get the authorization code from Reddit
     code = request.args.get("code")
     if code is None:
+        abort(403)
+    expected_state = session.pop('oauth_state', None)
+    received_state = request.args.get("state")
+    if not expected_state or not received_state or not secrets.compare_digest(expected_state, received_state):
         abort(403)
     get_access_token(code)
     return redirect(url_for('reddit.home'))
