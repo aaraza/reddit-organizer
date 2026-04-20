@@ -1,11 +1,8 @@
 from flask import session
 import requests
-import logging
 import secrets
 from reddit.api import get_usename
 from config import AppConfig
-
-logger = logging.getLogger(__name__)
 
 CLIENT_ID = "CLIENT_ID"
 USER_AGENT = "User-Agent: RedditOrganizer/0.1 by aaraza"
@@ -37,5 +34,4 @@ def get_access_token(authoriziation_code: str):
     )
     access_token = access_token_response.json()["access_token"]
     session['access_token'] = access_token
-    logger.debug(f"Access Token retrieved: {access_token}")
     return get_usename()
