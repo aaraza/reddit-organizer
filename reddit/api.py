@@ -16,7 +16,7 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-USER_AGENT = "User-Agent: RedditOrganizer/0.1 by aaraza"
+USER_AGENT = "RedditOrganizer/1.0 by aaraza"
 REQUEST_TIMEOUT = 60
 
 
