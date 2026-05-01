@@ -4,12 +4,11 @@ Module for interacting with reddit API
 
 import requests
 
-from reddit.reddit_response_processor import process_saved_response, process_comments_response, process_submitted_response, process_voted_response
-from cache.utils import (cache_saved_content, get_saved_content,
-                         cache_user_comments, get_user_comments_cache,
-                         cache_submitted_posts, get_submitted_posts_cache,
-                         cache_upvoted_posts, get_upvoted_posts_cache,
-                         cache_downvoted_posts, get_downvoted_posts_cache)
+from reddit.reddit_response_processor import (
+    process_saved_response, process_comments_response,
+    process_submitted_response, process_voted_response,
+)
+from cache.utils import cache_view, get_cached_view
 from flask import session
 
 import logging
@@ -18,6 +17,14 @@ logger = logging.getLogger(__name__)
 
 USER_AGENT = "RedditOrganizer/1.0 by aaraza"
 REQUEST_TIMEOUT = 60
+
+_VIEW_ENDPOINTS = {
+    "saved": ("saved", process_saved_response),
+    "comments": ("comments", process_comments_response),
+    "submitted": ("submitted", process_submitted_response),
+    "upvoted": ("upvoted", process_voted_response),
+    "downvoted": ("downvoted", process_voted_response),
+}
 
 
 class RedditAuthError(Exception):
@@ -73,68 +80,18 @@ def get_username():
     user_info = _authed_get("https://oauth.reddit.com/api/v1/me")
     session['user_name'] = user_info['name']
     return user_info['name']
-    
-def get_saved_posts():
-    cached_data = get_saved_content()
-    if cached_data:
-        return cached_data
 
-    response = _call_saved_endpoint()
-    response = process_saved_response(response)
-    cache_saved_content(response)
-    return response
 
-def get_user_comments():
-    cached_data = get_user_comments_cache()
-    if cached_data:
-        return cached_data
+def fetch_view(view_name: str):
+    cached = get_cached_view(view_name)
+    if cached:
+        return cached
 
-    response = _call_comments_endpoint()
-    response = process_comments_response(response)
-    cache_user_comments(response)
-    return response
+    path, processor = _VIEW_ENDPOINTS[view_name]
+    raw = _paginate(f"https://oauth.reddit.com/user/{session['user_name']}/{path}")
+    processed = processor(raw)
+    cache_view(view_name, processed)
+    return processed
 
-def get_submitted_posts():
-    cached_data = get_submitted_posts_cache()
-    if cached_data:
-        return cached_data
 
-    response = _call_submitted_endpoint()
-    response = process_submitted_response(response)
-    cache_submitted_posts(response)
-    return response
-
-def get_upvoted_posts():
-    cached_data = get_upvoted_posts_cache()
-    if cached_data:
-        return cached_data
-
-    response = _call_upvoted_endpoint()
-    response = process_voted_response(response)
-    cache_upvoted_posts(response)
-    return response
-
-def get_downvoted_posts():
-    cached_data = get_downvoted_posts_cache()
-    if cached_data:
-        return cached_data
-
-    response = _call_downvoted_endpoint()
-    response = process_voted_response(response)
-    cache_downvoted_posts(response)
-    return response
-
-def _call_comments_endpoint():
-    return _paginate(f"https://oauth.reddit.com/user/{session['user_name']}/comments")
-
-def _call_saved_endpoint():
-    return _paginate(f"https://oauth.reddit.com/user/{session['user_name']}/saved")
-
-def _call_submitted_endpoint():
-    return _paginate(f"https://oauth.reddit.com/user/{session['user_name']}/submitted")
-
-def _call_upvoted_endpoint():
-    return _paginate(f"https://oauth.reddit.com/user/{session['user_name']}/upvoted")
-
-def _call_downvoted_endpoint():
-    return _paginate(f"https://oauth.reddit.com/user/{session['user_name']}/downvoted")
+VIEW_NAMES = frozenset(_VIEW_ENDPOINTS.keys())

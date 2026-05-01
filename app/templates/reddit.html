@@ -13,19 +13,19 @@
             <a href="{{ url_for('reddit.home') }}" class="sidebar-link">
                 Home
             </a>
-            <a href="{{ url_for('reddit.comments') }}" class="sidebar-link {% if active_view == 'comments' %}active{% endif %}">
+            <a href="{{ url_for('reddit.view', view_name='comments') }}" class="sidebar-link {% if active_view == 'comments' %}active{% endif %}">
                 Comments
             </a>
-            <a href="{{ url_for('reddit.downvoted') }}" class="sidebar-link {% if active_view == 'downvoted' %}active{% endif %}">
+            <a href="{{ url_for('reddit.view', view_name='downvoted') }}" class="sidebar-link {% if active_view == 'downvoted' %}active{% endif %}">
                 Downvoted
             </a>
-            <a href="{{ url_for('reddit.saved') }}" class="sidebar-link {% if active_view == 'saved' %}active{% endif %}">
+            <a href="{{ url_for('reddit.view', view_name='saved') }}" class="sidebar-link {% if active_view == 'saved' %}active{% endif %}">
                 Saved Posts
             </a>
-            <a href="{{ url_for('reddit.submitted') }}" class="sidebar-link {% if active_view == 'submitted' %}active{% endif %}">
+            <a href="{{ url_for('reddit.view', view_name='submitted') }}" class="sidebar-link {% if active_view == 'submitted' %}active{% endif %}">
                 Submitted Posts
             </a>
-            <a href="{{ url_for('reddit.upvoted') }}" class="sidebar-link {% if active_view == 'upvoted' %}active{% endif %}">
+            <a href="{{ url_for('reddit.view', view_name='upvoted') }}" class="sidebar-link {% if active_view == 'upvoted' %}active{% endif %}">
                 Upvoted
             </a>
         </nav>
