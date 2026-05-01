@@ -69,7 +69,7 @@ def _paginate(url):
         request_params["after"] = after
 
 
-def get_usename():
+def get_username():
     user_info = _authed_get("https://oauth.reddit.com/api/v1/me")
     session['user_name'] = user_info['name']
     return user_info['name']

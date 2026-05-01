@@ -1,7 +1,7 @@
 from flask import session
 import requests
 import secrets
-from reddit.api import get_usename
+from reddit.api import get_username
 from config import AppConfig
 
 CLIENT_ID = "CLIENT_ID"
@@ -34,4 +34,4 @@ def get_access_token(authoriziation_code: str):
     )
     access_token = access_token_response.json()["access_token"]
     session['access_token'] = access_token
-    return get_usename()
+    return get_username()
