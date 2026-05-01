@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, session, jsonify, url_for
+from flask import Blueprint, render_template, session, jsonify, url_for, redirect
 from reddit.api import get_saved_posts, get_user_comments, get_submitted_posts, get_upvoted_posts, get_downvoted_posts
 from cache.utils import (get_saved_content, get_user_comments_cache,
                          get_submitted_posts_cache, get_upvoted_posts_cache,
@@ -9,6 +9,12 @@ logger = logging.getLogger(__name__)
 
 # Create a blueprint
 reddit_bp = Blueprint('reddit', __name__)
+
+
+@reddit_bp.before_request
+def require_login():
+    if not session.get('access_token'):
+        return redirect(url_for('authentication.index'))
 
 # View configuration: maps view name to its properties
 _VIEW_CONFIG = {
