@@ -2,7 +2,6 @@
 Module for interacting with reddit API
 """
 
-import json
 import requests
 
 from reddit.reddit_response_processor import process_saved_response, process_comments_response, process_submitted_response, process_voted_response
@@ -20,12 +19,58 @@ logger = logging.getLogger(__name__)
 USER_AGENT = "User-Agent: RedditOrganizer/0.1 by aaraza"
 REQUEST_TIMEOUT = 60
 
-def get_usename():
+
+class RedditAuthError(Exception):
+    """Reddit rejected the access token (401)."""
+
+
+class RedditAPIError(Exception):
+    """Reddit API call failed for a non-auth reason."""
+
+    def __init__(self, message, status_code=None):
+        super().__init__(message)
+        self.status_code = status_code
+
+
+def _authed_get(url, params=None):
     headers = {
         "Authorization": f"bearer {session['access_token']}",
-        "User-Agent": USER_AGENT
+        "User-Agent": USER_AGENT,
     }
-    user_info = requests.get("https://oauth.reddit.com/api/v1/me", headers=headers, timeout=REQUEST_TIMEOUT).json()
+    try:
+        response = requests.get(url, headers=headers, params=params, timeout=REQUEST_TIMEOUT)
+    except requests.RequestException as e:
+        logger.exception("Reddit API request failed: %s", url)
+        raise RedditAPIError(f"Network error contacting Reddit: {e}") from e
+
+    if response.status_code == 401:
+        raise RedditAuthError()
+    if not response.ok:
+        logger.warning("Reddit API %s returned %s", url, response.status_code)
+        raise RedditAPIError(
+            f"Reddit returned HTTP {response.status_code}",
+            status_code=response.status_code,
+        )
+    try:
+        return response.json()
+    except ValueError as e:
+        raise RedditAPIError(f"Malformed JSON from Reddit: {e}") from e
+
+
+def _paginate(url):
+    items = []
+    request_params = {"limit": "100"}
+    while True:
+        parsed_response = _authed_get(url, params=request_params)
+        items += parsed_response["data"]["children"]
+        after = parsed_response["data"]["after"]
+        if after is None:
+            return items
+        request_params["after"] = after
+
+
+def get_usename():
+    user_info = _authed_get("https://oauth.reddit.com/api/v1/me")
     session['user_name'] = user_info['name']
     return user_info['name']
     
@@ -80,116 +125,16 @@ def get_downvoted_posts():
     return response
 
 def _call_comments_endpoint():
-    comments = []
-    headers = {
-        "Authorization": f"bearer {session['access_token']}",
-        "User-Agent": USER_AGENT,
-    }
-    request_params = {"limit": "100"}
-    while True:
-        response = requests.get(
-            f"https://oauth.reddit.com/user/{session['user_name']}/comments",
-            headers=headers,
-            params=request_params,
-            timeout=REQUEST_TIMEOUT
-        )
-        parsed_response = json.loads(response.content.decode())
-        comments += parsed_response["data"]["children"]
-        after = parsed_response["data"]["after"]
-        if after is not None:
-            request_params["after"] = after
-        else:
-            break
-    return comments
+    return _paginate(f"https://oauth.reddit.com/user/{session['user_name']}/comments")
 
 def _call_saved_endpoint():
-    saved = []
-    headers = {
-        "Authorization": f"bearer {session['access_token']}",
-        "User-Agent": USER_AGENT,
-    }
-    request_params = {"limit" : "100",}
-    while True:
-        response = requests.get(
-            f"https://oauth.reddit.com/user/{session['user_name']}/saved",
-            headers=headers,
-            params=request_params,
-            timeout=REQUEST_TIMEOUT
-        )
-        parsed_response  = json.loads(response.content.decode())
-        saved += parsed_response["data"]["children"]
-        after = parsed_response["data"]["after"]
-        if after is not None:
-            request_params["after"] = after
-        else:
-            break
-    return saved
+    return _paginate(f"https://oauth.reddit.com/user/{session['user_name']}/saved")
 
 def _call_submitted_endpoint():
-    submitted = []
-    headers = {
-        "Authorization": f"bearer {session['access_token']}",
-        "User-Agent": USER_AGENT,
-    }
-    request_params = {"limit": "100"}
-    while True:
-        response = requests.get(
-            f"https://oauth.reddit.com/user/{session['user_name']}/submitted",
-            headers=headers,
-            params=request_params,
-            timeout=REQUEST_TIMEOUT
-        )
-        parsed_response = json.loads(response.content.decode())
-        submitted += parsed_response["data"]["children"]
-        after = parsed_response["data"]["after"]
-        if after is not None:
-            request_params["after"] = after
-        else:
-            break
-    return submitted
+    return _paginate(f"https://oauth.reddit.com/user/{session['user_name']}/submitted")
 
 def _call_upvoted_endpoint():
-    upvoted = []
-    headers = {
-        "Authorization": f"bearer {session['access_token']}",
-        "User-Agent": USER_AGENT,
-    }
-    request_params = {"limit": "100"}
-    while True:
-        response = requests.get(
-            f"https://oauth.reddit.com/user/{session['user_name']}/upvoted",
-            headers=headers,
-            params=request_params,
-            timeout=REQUEST_TIMEOUT
-        )
-        parsed_response = json.loads(response.content.decode())
-        upvoted += parsed_response["data"]["children"]
-        after = parsed_response["data"]["after"]
-        if after is not None:
-            request_params["after"] = after
-        else:
-            break
-    return upvoted
+    return _paginate(f"https://oauth.reddit.com/user/{session['user_name']}/upvoted")
 
 def _call_downvoted_endpoint():
-    downvoted = []
-    headers = {
-        "Authorization": f"bearer {session['access_token']}",
-        "User-Agent": USER_AGENT,
-    }
-    request_params = {"limit": "100"}
-    while True:
-        response = requests.get(
-            f"https://oauth.reddit.com/user/{session['user_name']}/downvoted",
-            headers=headers,
-            params=request_params,
-            timeout=REQUEST_TIMEOUT
-        )
-        parsed_response = json.loads(response.content.decode())
-        downvoted += parsed_response["data"]["children"]
-        after = parsed_response["data"]["after"]
-        if after is not None:
-            request_params["after"] = after
-        else:
-            break
-    return downvoted
+    return _paginate(f"https://oauth.reddit.com/user/{session['user_name']}/downvoted")

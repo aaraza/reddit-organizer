@@ -1,5 +1,7 @@
 from flask import Blueprint, render_template, session, jsonify, url_for, redirect
-from reddit.api import get_saved_posts, get_user_comments, get_submitted_posts, get_upvoted_posts, get_downvoted_posts
+from reddit.api import (get_saved_posts, get_user_comments, get_submitted_posts,
+                        get_upvoted_posts, get_downvoted_posts,
+                        RedditAuthError, RedditAPIError)
 from cache.utils import (get_saved_content, get_user_comments_cache,
                          get_submitted_posts_cache, get_upvoted_posts_cache,
                          get_downvoted_posts_cache)
@@ -70,7 +72,14 @@ def _render_view(view_name):
 def _api_fetch(view_name):
     """API endpoint that fetches data from Reddit and returns JSON."""
     config = _VIEW_CONFIG[view_name]
-    data = config["fetch_fn"]()
+    try:
+        data = config["fetch_fn"]()
+    except RedditAuthError:
+        session.clear()
+        return jsonify({"error": "auth_required", "redirect": url_for('authentication.index')}), 401
+    except RedditAPIError as e:
+        logger.warning("Reddit API error fetching %s: %s", view_name, e)
+        return jsonify({"error": "reddit_api_error", "message": str(e)}), 502
     serialized = {
         subreddit: [content.to_dict() for content in contents]
         for subreddit, contents in data.items()
