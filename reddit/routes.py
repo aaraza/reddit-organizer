@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, session, jsonify, url_for, redirect, abort
 from reddit.api import fetch_view, VIEW_NAMES, RedditAuthError, RedditAPIError
-from cache.utils import get_cached_view
+from cache.utils import get_cached_view, clear_user_cache
 from app.extensions import limiter, session_or_ip_key
 import logging
 
@@ -27,6 +27,14 @@ def require_login():
 def home():
     username = session.get('user_name', 'Redditor')
     return render_template("home.html", username=username)
+
+
+@reddit_bp.route("/refresh-cache", methods=["POST"])
+def refresh_cache():
+    user_name = session.get('user_name')
+    if user_name:
+        clear_user_cache(user_name)
+    return redirect(url_for('reddit.home'))
 
 
 @reddit_bp.route("/<view_name>")

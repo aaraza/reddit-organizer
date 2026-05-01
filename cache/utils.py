@@ -53,3 +53,10 @@ def get_cached_view(view_name: str):
         key: [SavedContent.from_dict(content) for content in value]
         for key, value in parsed.items()
     }
+
+
+def clear_user_cache(user_name: str):
+    client = RedisCache.get_client()
+    keys = list(client.scan_iter(match=f"view-cache:{user_name}:*"))
+    if keys:
+        client.delete(*keys)
