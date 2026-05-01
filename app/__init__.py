@@ -1,6 +1,7 @@
 import logging
 from flask import Flask
 from flask_session import Session
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from config import AppConfig
 from authentication.routes import authentication_bp
@@ -11,6 +12,7 @@ from cache.utils import RedisCache
 
 def create_app():
     app = Flask(__name__)
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
     app.config["DEBUG"] = AppConfig.DEBUG
     app.config["SECRET_KEY"] = AppConfig.FLASK_SECRET_KEY
     app.config["SESSION_COOKIE_SECURE"] = True
