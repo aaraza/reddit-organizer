@@ -1,21 +1,16 @@
-from collections import defaultdict
-from reddit.models import SavedContent
-import redis
-import logging
-from flask import session
 import json
+import logging
+from collections import defaultdict
+
+import redis
+from flask import session
 
 from config import AppConfig
+from reddit.models import SavedContent
 
 logger = logging.getLogger(__name__)
 
-_SESSION_KEYS = {
-    "saved": "SAVED_CONTENT",
-    "comments": "USER_COMMENTS",
-    "submitted": "SUBMITTED_POSTS",
-    "upvoted": "UPVOTED_POSTS",
-    "downvoted": "DOWNVOTED_POSTS",
-}
+CACHE_TTL_SECONDS = 24 * 60 * 60
 
 
 class RedisCache:
@@ -36,19 +31,24 @@ class RedisCache:
         return cls._client
 
 
+def _cache_key(view_name: str) -> str:
+    return f"view-cache:{session['user_name']}:{view_name}"
+
+
 def cache_view(view_name: str, response: defaultdict[str, list[SavedContent]]):
-    session[_SESSION_KEYS[view_name]] = json.dumps({
+    serialized = json.dumps({
         key: [content.to_dict() for content in value]
         for key, value in response.items()
     })
+    RedisCache.get_client().setex(_cache_key(view_name), CACHE_TTL_SECONDS, serialized)
 
 
 def get_cached_view(view_name: str):
-    data = session.get(_SESSION_KEYS[view_name])
-    if data is None:
+    raw = RedisCache.get_client().get(_cache_key(view_name))
+    if raw is None:
         return None
     logger.info("Returning %s from cache", view_name)
-    parsed = json.loads(data)
+    parsed = json.loads(raw)
     return {
         key: [SavedContent.from_dict(content) for content in value]
         for key, value in parsed.items()
