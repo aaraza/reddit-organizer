@@ -5,6 +5,7 @@ from reddit.api import (get_saved_posts, get_user_comments, get_submitted_posts,
 from cache.utils import (get_saved_content, get_user_comments_cache,
                          get_submitted_posts_cache, get_upvoted_posts_cache,
                          get_downvoted_posts_cache)
+from app.extensions import limiter, session_or_ip_key
 import logging
 
 logger = logging.getLogger(__name__)
@@ -115,21 +116,26 @@ def downvoted():
 
 # JSON API endpoints for async loading
 @reddit_bp.route("/api/saved")
+@limiter.limit("30/minute", key_func=session_or_ip_key)
 def api_saved():
     return _api_fetch("saved")
 
 @reddit_bp.route("/api/comments")
+@limiter.limit("30/minute", key_func=session_or_ip_key)
 def api_comments():
     return _api_fetch("comments")
 
 @reddit_bp.route("/api/submitted")
+@limiter.limit("30/minute", key_func=session_or_ip_key)
 def api_submitted():
     return _api_fetch("submitted")
 
 @reddit_bp.route("/api/upvoted")
+@limiter.limit("30/minute", key_func=session_or_ip_key)
 def api_upvoted():
     return _api_fetch("upvoted")
 
 @reddit_bp.route("/api/downvoted")
+@limiter.limit("30/minute", key_func=session_or_ip_key)
 def api_downvoted():
     return _api_fetch("downvoted")
