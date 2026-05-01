@@ -2,6 +2,7 @@ from flask import Blueprint, session, redirect, url_for, request, render_templat
 import logging
 import secrets
 from authentication.oauth import build_auth_url, get_access_token
+from app.extensions import limiter
 
 logger = logging.getLogger(__name__)
 
@@ -13,10 +14,12 @@ def index():
     return render_template("signin.html")
 
 @authentication_bp.route("/authorize")
+@limiter.limit("5/minute")
 def authorize():
     return redirect(build_auth_url(request.host_url))
 
 @authentication_bp.route("/authorize_callback")
+@limiter.limit("5/minute")
 def authorize_callback():
     # Get the authorization code from Reddit
     code = request.args.get("code")

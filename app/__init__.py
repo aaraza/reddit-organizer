@@ -7,6 +7,7 @@ from config import AppConfig
 from authentication.routes import authentication_bp
 from reddit.routes import reddit_bp
 from app.errors import error_bp
+from app.extensions import limiter
 from cache.utils import RedisCache
 
 
@@ -26,7 +27,12 @@ def create_app():
     app.config['SESSION_KEY_PREFIX'] = 'flask-session:'  # Prefix for session keys in Redis
     app.config['SESSION_PERMANENT'] = False  # Sessions are not permanent by default
     Session(app)
-    
+
+    app.config['RATELIMIT_STORAGE_URI'] = (
+        f"redis://:{AppConfig.REDIS_PASSWORD}@{AppConfig.REDIS_HOST}:{AppConfig.REDIS_PORT}/1"
+    )
+    limiter.init_app(app)
+
     app.register_blueprint(error_bp)
     app.register_blueprint(authentication_bp)
     app.register_blueprint(reddit_bp)
