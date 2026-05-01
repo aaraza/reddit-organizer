@@ -97,6 +97,12 @@
 
             fetch(apiUrl)
                 .then(response => {
+                    if (response.status === 401) {
+                        return response.json().then(data => {
+                            window.location = data.redirect || "/";
+                            return Promise.reject(new Error("auth_required"));
+                        });
+                    }
                     if (!response.ok) throw new Error("Failed to fetch data");
                     return response.json();
                 })
