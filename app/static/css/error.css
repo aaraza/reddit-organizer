@@ -1,0 +1,58 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background-color: #232d38;
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.error-card {
+    background-color: #1a232d;
+    padding: 3rem 2.5rem;
+    border-radius: 8px;
+    text-align: center;
+    max-width: 480px;
+    width: 100%;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.error-code {
+    font-size: 4rem;
+    font-weight: 700;
+    margin: 0 0 0.5rem 0;
+    color: #fff;
+}
+
+.error-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin: 0 0 1rem 0;
+    color: #fff;
+}
+
+.error-message {
+    font-size: 1rem;
+    color: #b8c2cc;
+    margin: 0 0 2rem 0;
+    line-height: 1.5;
+}
+
+.home-button {
+    display: inline-block;
+    background-color: #2d3a47;
+    color: #fff;
+    padding: 0.75rem 1.75rem;
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 5px;
+    transition: background-color 0.2s;
+}
+
+.home-button:hover {
+    background-color: #3a4a5c;
+}
