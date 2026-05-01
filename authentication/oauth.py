@@ -5,7 +5,7 @@ from reddit.api import get_usename
 from config import AppConfig
 
 CLIENT_ID = "CLIENT_ID"
-USER_AGENT = "User-Agent: RedditOrganizer/0.1 by aaraza"
+USER_AGENT = "RedditOrganizer/1.0 by aaraza"
 CALLBACK_ENDPOINT = "authorize_callback"
 REDIRECT_URL = f"{AppConfig.WEB_SERVER_URL}/{CALLBACK_ENDPOINT}"
 
