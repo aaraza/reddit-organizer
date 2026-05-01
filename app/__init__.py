@@ -17,6 +17,7 @@ def create_app():
     app.config["SECRET_KEY"] = AppConfig.FLASK_SECRET_KEY
     app.config["SESSION_COOKIE_SECURE"] = True
     app.config["SESSION_COOKIE_HTTPONLY"] = True
+    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
     RedisCache.initialize()
     app.config['SESSION_TYPE'] = 'redis'
