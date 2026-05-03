@@ -25,7 +25,7 @@ config.py               # Environment-based configuration
 ### How It Works
 
 1. **Authentication** — Users sign in via Reddit OAuth2. Access tokens are stored server-side in Redis sessions, never exposed to the client.
-2. **Fetching Data** — The app paginates through five Reddit API endpoints:
+2. **Fetching Data** — The app paginates through five [Reddit Data API](https://support.reddithelp.com/hc/en-us/sections/14946321137172-Developer-Platform-Data-API-Usage) endpoints:
    - `/user/{username}/saved` — retrieves all saved posts and comments
    - `/user/{username}/comments` — retrieves all submitted comments
    - `/user/{username}/submitted` — retrieves all submitted posts
@@ -40,21 +40,34 @@ There is no persistent database. All data is transient and session-scoped. Saved
 
 ## Running with Docker Compose
 
-1. **Set up environment variables** — copy the template and fill in your credentials:
+1. **Register a Reddit app** at https://www.reddit.com/prefs/apps to get `REDDIT_API_CLIENT_ID` and `REDDIT_API_CLIENT_SECRET`:
+   - Click "create another app..." at the bottom of the page
+   - Choose **web app** as the type
+   - Set the redirect URI to `https://127.0.0.1/authorize_callback` for local dev (use your domain in prod)
+   - The string under the app name is your `REDDIT_API_CLIENT_ID`; the `secret` field is your `REDDIT_API_CLIENT_SECRET`
+
+2. **Set up environment variables** — copy the template and fill in your credentials:
    ```bash
    cp env.template local.env   # edit local.env with your values
    ln -s local.env .env        # Compose reads .env for variable substitution
    ```
 
-2. **Start the stack**:
+   Generate a `FLASK_SECRET_KEY` with a CSPRNG — any of these work:
+   ```bash
+   python -c 'import secrets; print(secrets.token_urlsafe(32))'
+   openssl rand -hex 32
+   openssl rand -base64 32
+   ```
+
+3. **Start the stack**:
    ```bash
    docker compose up -d
    ```
    This brings up Nginx (SSL termination on port 443), the Flask app (Gunicorn), and Redis — all on an internal Docker network.
 
-3. **Access the app** at https://127.0.0.1/
+4. **Access the app** at https://127.0.0.1/
 
-4. **Useful commands**:
+5. **Useful commands**:
    ```bash
    docker compose logs -f     # View logs
    docker compose down         # Stop all services

@@ -15,11 +15,7 @@ services:
     build: .
     expose:
       - "5000"
-    env_file: local.env
-    environment:
-      - REDIS_HOST=redis
-      - REDIS_PORT=6379
-      - WEB_SERVER_URL=https://127.0.0.1
+    env_file: .env
     depends_on:
       redis:
         condition: service_healthy
