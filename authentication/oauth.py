@@ -4,7 +4,6 @@ import secrets
 from reddit.api import get_username
 from config import AppConfig
 
-CLIENT_ID = "CLIENT_ID"
 USER_AGENT = "RedditOrganizer/1.0 by aaraza"
 CALLBACK_ENDPOINT = "authorize_callback"
 REDIRECT_URL = f"{AppConfig.WEB_SERVER_URL}/{CALLBACK_ENDPOINT}"
@@ -15,7 +14,7 @@ def build_auth_url(web_server_url: str):
     state = secrets.token_urlsafe(32)
     session['oauth_state'] = state
     return (
-        f"{authorize_url}?client_id={AppConfig.CLIENT_ID}&response_type=code&state={state}"
+        f"{authorize_url}?client_id={AppConfig.REDDIT_API_CLIENT_ID}&response_type=code&state={state}"
         f"&redirect_uri={REDIRECT_URL}&duration=temporary&scope=identity history"
     )
 
@@ -23,7 +22,7 @@ def get_access_token(authoriziation_code: str):
     access_token_url = "https://www.reddit.com/api/v1/access_token"
     access_token_response = requests.post(
         access_token_url,
-        auth=(AppConfig.CLIENT_ID, AppConfig.CLIENT_SECRET),
+        auth=(AppConfig.REDDIT_API_CLIENT_ID, AppConfig.REDDIT_API_CLIENT_SECRET),
         data={
             "grant_type": "authorization_code",
             "code": authoriziation_code,
