@@ -343,6 +343,54 @@ button.home-card {
     font: inherit;
 }
 
+/* Centered single-card layout (signin) */
+body.centered {
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    box-sizing: border-box;
+}
+
+.signin-card {
+    background-color: #1a232d;
+    border: 1px solid #2d3a47;
+    border-radius: 12px;
+    padding: 48px 40px;
+    max-width: 460px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.signin-title {
+    color: #fff;
+    font-size: 28px;
+    margin: 0 0 12px 0;
+}
+
+.signin-subtitle {
+    color: #a0aec0;
+    font-size: 15px;
+    line-height: 1.6;
+    margin: 0 0 32px 0;
+}
+
+.signin-button {
+    display: inline-block;
+    background-color: #ff4500;
+    color: #fff;
+    padding: 12px 28px;
+    font-size: 16px;
+    font-weight: bold;
+    text-decoration: none;
+    border-radius: 6px;
+    transition: background-color 0.2s;
+}
+
+.signin-button:hover {
+    background-color: #e03e00;
+}
+
 /* Loading State */
 .loading-header {
     display: flex;

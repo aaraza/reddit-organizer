@@ -3,76 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign in with Reddit</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f6f7f8;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-        }
-        .container {
-            display: flex;
-            flex-direction: column; /* Single column layout */
-            align-items: flex-start; /* Align content to the left */
-            background: #fff;
-            padding: 2rem;
-            border-radius: 8px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            width: min(90%, 300px); /* Responsive width */
-        }
-        .text {
-            margin-bottom: 1rem; /* Space between heading and row */
-            display: flex;
-            flex-direction: column; /* Stack heading and text vertically */
-            gap: 0.5rem; /* Space between heading and paragraph */
-        }
-        .text h1 {
-            white-space: nowrap;
-        }
-        .text p {
-            max-width: 60%; /* Limit width of paragraph */
-        }
-        .row {
-            display: flex;
-            align-items: center; /* Vertically align the text and button */
-            gap: 1rem; /* Space between the p and button */
-        }
-        .row p {
-            flex: 1; /* Allow the paragraph to adjust in size */
-            max-width: 60%; /* Limit the paragraph width */
-        }
-        .button {
-            display: inline-block;
-            background-color: #ff4500;
-            color: #fff;
-            padding: 10px 20px;
-            font-size: 16px;
-            font-weight: bold;
-            text-decoration: none;
-            border-radius: 5px;
-            border: none;
-            cursor: pointer;
-            flex-shrink: 0; /* Prevent the button from shrinking */
-        }
-        .button:hover {
-            background-color: #e03e00;
-        }
-    </style>
+    <title>Sign in &middot; Reddit Organizer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/reddit.css') }}">
 </head>
-<body>
-    <div class="container">
-        <div class="text">
-            <h1>Reddit Organizer</h1>
-            <div class="row">
-                <p>Browse your saved posts, comments, submissions, and voting history — all organized by subreddit. Sign in with Reddit to get started.</p>
-                <a href="{{ url_for('authentication.authorize') }}" class="button">Sign In</a>
-            </div>
-        </div>
-    </div>
+<body class="centered">
+    <main class="signin-card">
+        <h1 class="signin-title">Reddit Organizer</h1>
+        <p class="signin-subtitle">Browse your saved posts, comments, submissions, and voting history &mdash; all organized by subreddit. Sign in with Reddit to get started.</p>
+        <a href="{{ url_for('authentication.authorize') }}" class="signin-button">Sign in with Reddit</a>
+    </main>
 
     {% include "_footer.html" %}
 </body>
